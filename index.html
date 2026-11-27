@@ -5,30 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Toing — Order Mini App</title>
+<title>Toing Pro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* ===== Toing — emerald green gradient theme =====
-   Alignment rules: every card uses 16px padding + 12px gaps; rows use
-   .row (gap 10px, items vertically centred); bill rows are a strict
-   2-column grid (label left, amount right); bottom nav is an equal 6-col
-   grid; buttons share one height scale. One accent family only: emerald green. */
+/* ===== Toing Pro — purple/violet theme (storelex replica) =====
+   One accent family only: violet/purple. CSS var names (--sky*) are kept
+   from the earlier build so inline styles in JS keep working; their
+   values are now purple. */
 :root{
-  --sky1:#4ade80; --sky2:#22c55e; --sky3:#16a34a; --sky4:#15803d; --sky-dark:#166534;
-  --sky-soft:#dcfce7; --sky-pale:#f0fdf4; --sky-tint:#bbf7d0;
-  --ink:#0c2a1f; --muted:#5b8c7a; --line:#d7f3e8;
-  --paper:#ffffff; --bg1:#f0fdf4; --bg2:#dcfce7;
-  --ok:#15803d; --ok-bg:#dcfce7; --red:#c0392b; --red-bg:#fdecea;
+  --sky1:#a78bfa; --sky2:#8b5cf6; --sky3:#7c3aed; --sky4:#6d28d9; --sky-dark:#5b21b6;
+  --sky-soft:#ede9fe; --sky-pale:#f5f3ff; --sky-tint:#ddd6fe;
+  --ink:#1e1b2e; --muted:#6b6590; --line:#e4defc;
+  --paper:#ffffff; --bg1:#f5f3ff; --bg2:#ede9fe;
+  --ok:#5b21b6; --ok-bg:#ede9fe; --red:#c0392b; --red-bg:#fdecea;
   --gold:#fde68a;
-  --grad:linear-gradient(135deg,#4ade80 0%,#22c55e 45%,#16a34a 100%);
-  --grad-dark:linear-gradient(135deg,#22c55e 0%,#15803d 100%);
-  --card-shadow:0 2px 12px rgba(22,163,74,.12);
+  --grad:linear-gradient(135deg,#a78bfa 0%,#7c3aed 45%,#6d28d9 100%);
+  --grad-dark:linear-gradient(135deg,#7c3aed 0%,#5b21b6 100%);
+  --card-shadow:0 2px 12px rgba(124,58,237,.12);
   --nav-h:74px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg1:#0a291a; --bg2:#0d3824; --paper:#122d1d; --ink:#e6faf3; --muted:#8fc7b3; --line:#1e553d; --sky-soft:#123a25; --sky-pale:#0d3824; --card-shadow:0 2px 12px rgba(0,0,0,.35); --red-bg:#3a2320; --ok-bg:#123c24; }
+  :root{ --bg1:#0f0a2e; --bg2:#17103a; --paper:#1e1445; --ink:#f3f0ff; --muted:#b7a8e8; --line:#2e2366; --sky-soft:#2a1e5e; --sky-pale:#17103a; --card-shadow:0 2px 12px rgba(0,0,0,.35); --red-bg:#3a2320; --ok-bg:#2a1e5e; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -36,7 +35,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:linear-grad
 button,[role="button"],select,input,textarea{min-height:36px;font-family:inherit}
 button{cursor:pointer;border:none;background:none;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px}
-header{background:var(--grad-dark);color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(22,163,74,.35)}
+header{background:var(--grad-dark);color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(124,58,237,.35)}
 .hbar{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px}
 .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;flex:none}
 .brand{font-size:20px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
@@ -51,8 +50,8 @@ h2.sec{font-size:19px;margin:20px 2px 0;font-weight:800}
 .row{display:flex;align-items:center;gap:10px}
 .grow{flex:1;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;min-height:44px}
-.btn-green{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.35)}
-.btn-gold{background:linear-gradient(135deg,#86efac,#4ade80);color:#14532d;box-shadow:0 4px 14px rgba(34,197,94,.35)}
+.btn-green{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.btn-gold{background:linear-gradient(135deg,#c4b5fd,#a78bfa);color:#3b1a7a;box-shadow:0 4px 14px rgba(124,58,237,.35)}
 .btn-ghost{border:1.5px solid var(--sky3);color:var(--sky3);background:var(--paper)}
 .btn-danger{background:var(--red-bg);color:var(--red)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -61,13 +60,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--sky2);outline-of
 label.fl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 5px}
 .view{display:none}.view.active{display:block}
 .chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;min-height:36px}
-.chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(22,163,74,.3)}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(124,58,237,.3)}
 .deliver{display:flex;gap:12px;align-items:flex-start}
 .pin{color:var(--sky3);font-size:22px;flex:none}
-.stepper{display:flex;align-items:center;border-radius:12px;overflow:hidden;background:var(--grad);color:#fff;font-weight:800;min-width:104px;box-shadow:0 3px 10px rgba(22,163,74,.3)}
+.stepper{display:flex;align-items:center;border-radius:12px;overflow:hidden;background:var(--grad);color:#fff;font-weight:800;min-width:104px;box-shadow:0 3px 10px rgba(124,58,237,.3)}
 .stepper button{color:#fff;font-size:18px;width:36px;height:40px}
 .stepper .q{flex:1;text-align:center}
-.add-btn{border:1.5px solid var(--sky3);color:var(--sky3);font-weight:800;border-radius:12px;padding:8px 22px;background:var(--paper);box-shadow:0 3px 8px rgba(22,163,74,.18)}
+.add-btn{border:1.5px solid var(--sky3);color:var(--sky3);font-weight:800;border-radius:12px;padding:8px 22px;background:var(--paper);box-shadow:0 3px 8px rgba(124,58,237,.18)}
 .veg{width:16px;height:16px;border:1.5px solid #15803d;border-radius:4px;display:inline-grid;place-items:center;flex:none}
 .veg::after{content:"";width:7px;height:7px;border-radius:50%;background:#15803d}
 .nonveg{width:16px;height:16px;border:1.5px solid #a33;border-radius:4px;display:inline-grid;place-items:center;flex:none}
@@ -84,15 +83,15 @@ label.fl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:
 .alert{background:var(--red-bg);border:1.5px solid var(--red);color:var(--red);border-radius:14px;padding:12px 14px;font-weight:700;font-size:13.5px;margin-top:14px}
 .warnbox{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:14px}
 .okbox{background:var(--sky-soft);border:1.5px solid var(--sky2);border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:14px}
-.paybar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px);width:min(532px,calc(100% - 20px));background:var(--grad-dark);color:#fff;border-radius:18px;padding:12px 14px;display:none;align-items:center;gap:12px;z-index:35;box-shadow:0 10px 30px rgba(22,163,74,.4)}
+.paybar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 10px);width:min(532px,calc(100% - 20px));background:var(--grad-dark);color:#fff;border-radius:18px;padding:12px 14px;display:none;align-items:center;gap:12px;z-index:35;box-shadow:0 10px 30px rgba(124,58,237,.4)}
 .paybar.show{display:flex}
 .paybar .lbl{font-size:11px;letter-spacing:1.2px;opacity:.8;font-weight:700}
 .paybar .amt{font-size:22px;font-weight:800}
 .paynow{background:#fff;color:var(--sky4);font-weight:800;font-size:16px;border-radius:14px;padding:14px 22px;margin-left:auto}
 .paynow:disabled{background:#94a3b8;color:#e2e8f0}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--grad-dark);z-index:40;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(22,163,74,.3)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--grad-dark);z-index:40;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(124,58,237,.3)}
 .nav-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
-.nav-in button{color:#bbf7d0;font-size:11px;font-weight:700;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px}
+.nav-in button{color:#ddd6fe;font-size:11px;font-weight:700;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px}
 .nav-in button .ic{font-size:21px;line-height:1}
 .nav-in button.on{color:#fff}
 .rest-img{width:58px;height:58px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:28px;color:#fff;background:var(--grad)}
@@ -103,11 +102,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--grad-dark);z-index:4
 .acct-meta{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
 .acct-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mini{font-size:12px;font-weight:700;padding:7px 10px;border-radius:9px;min-height:36px}
-.sheet-bg{position:fixed;inset:0;background:rgba(7,40,66,.55);z-index:60;display:none}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,8,50,.55);z-index:60;display:none}
 .sheet-bg.open{display:block}
-.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);background:var(--paper);border-radius:22px 22px 0 0;z-index:61;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:none;max-height:88vh;overflow:auto}
-.sheet.open{display:block}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad-dark);color:#fff;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:12px;z-index:80;display:none;box-shadow:0 8px 24px rgba(22,163,74,.4);max-width:92vw;text-align:center}
+.sheet{position:fixed;left:50%;transform:translateX(-50%) translateY(24px);bottom:0;width:min(560px,100%);background:var(--paper);border-radius:22px 22px 0 0;z-index:61;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:none;max-height:88vh;overflow:auto;opacity:0;transition:transform .22s ease,opacity .22s ease}
+.sheet.open{display:block;transform:translateX(-50%) translateY(0);opacity:1}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad-dark);color:#fff;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:12px;z-index:80;display:none;box-shadow:0 8px 24px rgba(124,58,237,.4);max-width:92vw;text-align:center}
 .kbd{font-family:ui-monospace,monospace;background:var(--sky-soft);color:var(--sky-dark);padding:2px 7px;border-radius:6px;font-size:12.5px}
 ol.steps{padding-left:20px;font-size:14px;line-height:1.65}
 .suggest{position:relative}
@@ -127,10 +126,8 @@ ol.steps{padding-left:20px;font-size:14px;line-height:1.65}
 .order-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
 .receiver-line{font-size:13px;color:var(--muted);line-height:1.5}
 .receiver-line b{color:var(--ink)}
-
-/* ===== Advanced v2: home rails, skeletons, sheets, dark-mode toggle ===== */
-html[data-theme="light"]{--bg1:#f0fdf4;--bg2:#dcfce7;--paper:#ffffff;--ink:#0c2a1f;--muted:#5b8c7a;--line:#d7f3e8;--sky-soft:#dcfce7;--sky-pale:#f0fdf4;--card-shadow:0 2px 12px rgba(22,163,74,.12)}
-html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf3;--muted:#8fc7b3;--line:#1e553d;--sky-soft:#123a25;--sky-pale:#0d3824;--card-shadow:0 2px 12px rgba(0,0,0,.35);--red-bg:#3a2320;--ok-bg:#123c24}
+html[data-theme="light"]{--bg1:#f5f3ff;--bg2:#ede9fe;--paper:#ffffff;--ink:#1e1b2e;--muted:#6b6590;--line:#e4defc;--sky-soft:#ede9fe;--sky-pale:#f5f3ff;--card-shadow:0 2px 12px rgba(124,58,237,.12)}
+html[data-theme="dark"]{--bg1:#0f0a2e;--bg2:#17103a;--paper:#1e1445;--ink:#f3f0ff;--muted:#b7a8e8;--line:#2e2366;--sky-soft:#2a1e5e;--sky-pale:#17103a;--card-shadow:0 2px 12px rgba(0,0,0,.35);--red-bg:#3a2320;--ok-bg:#2a1e5e}
 .home-greet{margin-top:14px}.home-greet b{font-size:20px}.home-greet span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .offer-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.offer-row::-webkit-scrollbar{display:none}
 .offer-card{flex:0 0 240px;background:var(--grad-dark);color:#fff;border-radius:16px;padding:14px;cursor:pointer;box-shadow:var(--card-shadow)}
@@ -156,139 +153,151 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
 .progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--grad);border-radius:999px}
 .cart-badge{background:#fff;color:var(--sky4);border-radius:999px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:2px}
 .nav-in button{position:relative}
-.sheet{transform:translateY(24px);opacity:0;transition:transform .22s ease,opacity .22s ease}
-.sheet.open{transform:translateY(0);opacity:1}
 .steps-bar{display:flex;gap:6px;margin:12px 0}.steps-bar span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:8px 4px;border-radius:10px;background:var(--sky-pale);color:var(--muted)}
 .steps-bar span.on{background:var(--grad);color:#fff}
 .dish-hero{width:100%;height:200px;object-fit:cover;border-radius:16px;display:block}
 .profile-head{display:flex;gap:12px;align-items:center}
 .empty{text-align:center;padding:22px 14px}
+.store-banner{background:var(--grad);color:#fff;border-radius:16px;padding:14px 16px;margin-top:14px;cursor:pointer;box-shadow:var(--card-shadow)}
+.store-banner b{font-size:15px}.store-banner div{font-size:12.5px;opacity:.92;margin-top:2px}
+.splash{position:fixed;inset:0;background:var(--grad-dark);z-index:100;display:grid;place-items:center;color:#fff;transition:opacity .4s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.splash .sp-in{text-align:center}
+.splash .sp-logo{font-size:52px;font-weight:800;letter-spacing:-1px}
+.splash .sp-badge{display:inline-block;background:#fff;color:var(--sky4);font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;margin-top:8px}
+.splash .sp-sub{font-size:13px;opacity:.85;margin-top:10px}
+.map-ph{height:150px;border-radius:16px;background:var(--sky-pale);border:1.5px dashed var(--sky2);display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:14px}
+.wiz-sel{width:22px;height:22px;border-radius:50%;border:2px solid var(--sky3);display:inline-grid;place-items:center;flex:none;font-size:13px;font-weight:800;color:#fff}
+.wiz-sel.on{background:var(--sky3)}
+.count-badge{background:var(--sky3);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;margin-left:6px}
 </style>
 </head>
 <body>
+<div class="splash" id="splash"><div class="sp-in"><div class="sp-logo">Toing</div><div class="sp-badge">PRO</div><div class="sp-sub">Real orders • Real payments</div></div></div>
 <header>
   <div class="hbar">
     <div class="logo">T</div>
-    <div class="brand">Toing <span class="badge">MINI</span></div>
+    <div class="brand">Toing <span class="badge">PRO</span></div>
     <button class="acct-pill" id="acctPill" onclick="go('accounts')">👤 <span id="acctPillTxt">Login karein</span> ▾</button>
-    <button class="icon-btn" onclick="refreshAll()" aria-label="Refresh">↻</button>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Theme">🌙</button>
   </div>
 </header>
 
 <div class="wrap">
 
 <!-- ============ ACCOUNTS ============ -->
-<section class="view" id="v-accounts">
-  <h2 class="sec">Saved Accounts</h2>
-  <p class="muted"><b style="color:var(--sky-dark)">Toing</b> — real Toing login, OTP ya bot wala login JSON se. Is app me koi account pehle se save nahi hai.</p>
+<section class="view active" id="v-accounts">
+  <div class="store-banner" onclick="storeBannerInfo()">
+    <div class="row"><div class="grow"><b>Buy Swiggy &amp; Toing New Accounts</b><div>Tap to open our store bot</div></div><span style="font-size:20px;font-weight:800">Go →</span></div>
+  </div>
+  <h2 class="sec">Accounts</h2>
   <div id="profileHead"></div>
-  <div id="acctList"></div>
-
   <div class="card">
-    <b style="font-size:16px">➕ Account add karein — Number + OTP</b>
-    <p class="muted">OTP asli Toing server se aata hai. Galat OTP kabhi accept nahi hoga.</p>
-    <label class="fl">Mobile number</label>
-    <div class="row"><input type="tel" id="otpMobile" placeholder="10-digit number" maxlength="10" inputmode="numeric"><button class="btn btn-green" id="sendOtpBtn" onclick="sendOtp()">OTP bhejein</button></div>
-    <div id="otpBox" style="display:none">
-      <label class="fl" id="otpLbl">OTP daalein (SMS se aaya hua)</label>
-      <div class="row"><input type="number" id="otpVal" placeholder="OTP" inputmode="numeric"><button class="btn btn-gold" id="verifyOtpBtn" onclick="verifyOtp()">Verify &amp; Login</button></div>
-      <p class="muted" id="otpMsg"></p>
+    <b style="font-size:16px">➕ Add Account</b>
+    <div class="filter-row" style="margin-top:10px">
+      <button class="chip on" id="acctTabNum" onclick="setAcctTab('num')">Number</button>
+      <button class="chip" id="acctTabJson" onclick="setAcctTab('json')">JSON</button>
+    </div>
+    <div id="acctNumPane">
+      <label class="fl">Mobile Number</label>
+      <div class="row"><span style="font-weight:800;color:var(--muted)">+91</span><input type="tel" id="otpMobile" placeholder="Enter Mobile Number" maxlength="10" inputmode="numeric"><button class="btn btn-green" id="sendOtpBtn" onclick="sendOtp()">Send OTP</button></div>
+      <div id="otpBox" style="display:none">
+        <label class="fl" id="otpLbl">Enter 6 digit OTP</label>
+        <div class="row"><input type="number" id="otpVal" placeholder="Enter 6 digit OTP" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6"><button class="btn btn-gold" id="verifyOtpBtn" onclick="verifyOtp()">Verify &amp; Login</button></div>
+        <p class="muted" id="otpMsg"></p>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap">
+          <button class="mini btn-ghost" onclick="manualOtp()">Enter OTP manually</button>
+          <button class="mini btn-ghost" onclick="copyLoginUrl()">Copy Login URL</button>
+        </div>
+      </div>
+    </div>
+    <div id="acctJsonPane" style="display:none">
+      <label class="fl">Session JSON or Key</label>
+      <textarea id="jsonIn" rows="4" placeholder='{"mobile": "9876543210", "token": "xxxxx", "sid": "xxxxx", "tid": "xxxxx", "deviceId": "xxxxx"}'></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn btn-green grow" onclick="loginJson()">Login Via JSON</button></div>
+      <p class="muted" id="jsonMsg"></p>
+      <p class="muted">Sirf 5 fields chahiye — mobile, token, sid, tid, deviceId. Naam aur customerId tid/token se khud nikal liye jate hain; customerId "0" wala session accept nahi hota.</p>
     </div>
   </div>
 
+  <h2 class="sec">Saved Accounts <span id="acctCount" class="count-badge">0</span></h2>
   <div class="card">
-    <b style="font-size:16px">📥 Session JSON se login</b>
-    <label class="fl">Login JSON paste karein (field order: mobile, name, token, sid, tid, deviceId, customerId)</label>
-    <textarea id="jsonIn" rows="4" placeholder='{"mobile":"...","name":"...","token":"...","sid":"...","tid":"...","deviceId":"...","customerId":"..."}'></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn btn-green grow" onclick="loginJson()">JSON se Login</button></div>
-    <p class="muted" id="jsonMsg"></p>
+    <input type="text" id="acctSearch" placeholder="Search Account..." oninput="renderAccounts()">
+    <div class="filter-row">
+      <button class="chip on" id="fltAcctAll" onclick="setAcctFilter('all')">All</button>
+      <button class="chip" id="fltAcctFresh" onclick="setAcctFilter('fresh')">Fresh</button>
+      <button class="chip" id="fltAcctUsed" onclick="setAcctFilter('used')">Used</button>
+      <button class="mini btn-danger" style="margin-left:auto" onclick="removeAllAccounts()">Remove all accounts</button>
+    </div>
   </div>
+  <div id="acctList"></div>
 </section>
 
 <!-- ============ ADDRESS ============ -->
 <section class="view" id="v-address">
   <h2 class="sec">Delivery Address</h2>
-  <p class="muted">Address ki location (lat/lng) se hi pata chalta hai ki restaurant wahan deliver karta hai ya nahi. Map pin / current location se location set karein.</p>
+  <p class="muted">Address ki location (lat/lng) se hi pata chalta hai ki restaurant wahan deliver karta hai ya nahi.</p>
+  <div class="card row">
+    <div style="font-size:28px">🔗</div>
+    <div class="grow"><b>Add by Address Link</b><div class="muted">Get the address link from Swiggy to add</div></div>
+    <button class="btn btn-green" onclick="openLinkSheet()">Add +</button>
+  </div>
+  <div class="card row">
+    <div style="font-size:28px">🗺️</div>
+    <div class="grow"><b>Add Manually on Map</b><div class="muted">Search, pin the location &amp; enter details</div></div>
+    <button class="btn btn-green" onclick="openManualSheet()">Add +</button>
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><b>Jitter</b><div class="muted">Drop point shifts a few metres</div></div><button class="switch" id="swJitter" role="switch" aria-checked="false" aria-label="Jitter" onclick="toggleSwitch('jitter')"></button></div>
+    <hr class="dash">
+    <div class="row"><div class="grow"><b>Receiver</b><div class="muted">A different name on each order</div></div><button class="switch" id="swReceiver" role="switch" aria-checked="false" aria-label="Receiver" onclick="toggleSwitch('receiver')"></button></div>
+    <p class="muted">Dono switches sirf is device pe hain — inka koi server effect nahi hai.</p>
+  </div>
+  <div class="row" style="margin-top:16px"><h2 class="sec" style="margin:0">Saved Addresses</h2><button class="mini btn-ghost" style="margin-left:auto" onclick="renderAddresses();toast('Addresses refresh ho gayi ✓')">↻ Refresh</button></div>
   <div id="addrList"></div>
-
-  <div class="card">
-    <b style="font-size:16px">📍 Address add karein</b>
-    <div class="row" style="margin-top:12px"><button class="btn btn-ghost grow" onclick="useCurrentLocation()">📍 Current location use karein</button></div>
-    <label class="fl">Label</label>
-    <select id="adLabel"><option>Home</option><option>Work</option><option>Other</option></select>
-    <label class="fl">Poora address</label>
-    <input type="text" id="adText" placeholder="House no, street, area">
-    <label class="fl">City</label>
-    <input type="text" id="adCity" placeholder="Jaise: Jaipur">
-    <label class="fl">Receiver ka naam</label>
-    <input type="text" id="adRecvName" placeholder="Jaise: Huang" maxlength="60">
-    <label class="fl">Receiver ka mobile number</label>
-    <input type="tel" id="adRecvMobile" placeholder="10-digit mobile (delivery partner isi pe call karega)" maxlength="10" inputmode="numeric">
-    <div class="row">
-      <div class="grow"><label class="fl">Latitude (optional)</label><input type="text" id="adLat" placeholder="26.8027" inputmode="decimal"></div>
-      <div class="grow"><label class="fl">Longitude (optional)</label><input type="text" id="adLng" placeholder="75.8097" inputmode="decimal"></div>
-    </div>
-    <div class="row" style="margin-top:14px"><button class="btn btn-green grow" id="adSaveBtn" onclick="addAddress()">Address save karein</button></div>
-    <p class="muted">Lat/lng bina diye address save ho jayega, par delivery-area check Toing checkout pe hoga.</p>
-  </div>
-
-  <div class="card">
-    <b style="font-size:16px">🔗 Link se import (Toing / Maps link)</b>
-    <label class="fl">Address share link paste karein</label>
-    <div class="row"><input type="text" id="impLink" placeholder="Link yahan paste karein (Toing / Google Maps)"><button class="btn btn-ghost" onclick="importAddr()">Import</button></div>
-    <p class="muted" id="impMsg">Link ko server pe kholkar asli address + location nikala jata hai — phir upar wale form me dikhega, receiver details bhar kar save karein.</p>
-  </div>
 </section>
 
 <!-- ============ SEARCH ============ -->
-<section class="view active" id="v-search">
-  <div class="card" style="margin-top:14px">
-    <div class="locbar">
-      <span class="pin">📍</span>
-      <div class="grow"><b id="locName">DMart, Pratap Nagar, Jaipur</b><div class="muted" id="locCoords">26.8027, 75.8097</div></div>
-      <button class="btn btn-ghost mini" onclick="useCurrentLocation(true)">Current location</button>
+<section class="view" id="v-search">
+  <div id="locPicker"></div>
+  <div id="searchMain" style="display:none">
+    <div class="card" style="margin-top:14px">
+      <div class="locbar">
+        <span class="pin">📍</span>
+        <div class="grow"><b id="locName">—</b><div class="muted" id="locCoords">—</div></div>
+        <button class="btn btn-ghost mini" onclick="showLocPicker()">Change</button>
+      </div>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h2 class="sec" style="margin:0">Search Restaurants</h2>
+      <div class="suggest" style="margin-top:10px">
+        <div class="row">🔎 <input type="text" id="q" placeholder="Type a restaurant name..." oninput="onSearchInput()" style="border:none;font-size:15px;padding:4px" autocomplete="off"></div>
+        <div class="suggest-list" id="suggestList" style="display:none"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="chip on" id="tabRest" onclick="setSearchTab('restaurant')">🏪 Restaurants</button>
+        <button class="chip" id="tabDish" onclick="setSearchTab('dish')">🍽️ Dishes</button>
+        <button class="chip" id="vegChip" onclick="toggleVeg()">🥬 Veg only: Off</button>
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button class="chip" id="fltRating" onclick="toggleFilter('rating4')">⭐ 4.0+</button>
+        <button class="chip" id="fltFast" onclick="toggleFilter('fast')">⚡ Fast delivery</button>
+        <button class="chip" id="fltVegRest" onclick="toggleFilter('pureVeg')">🥬 Pure Veg</button>
+        <select id="sortSel" onchange="setSort(this.value)" style="width:auto;min-height:36px;border-radius:999px;font-weight:700;font-size:13px">
+          <option value="rel">Sort: Relevance</option>
+          <option value="rating">Rating: High to Low</option>
+          <option value="fast">Delivery: Fastest</option>
+          <option value="costLow">Cost: Low to High</option>
+          <option value="costHigh">Cost: High to Low</option>
+        </select>
+      </div>
+    </div>
+    <h2 class="sec">Popular Restaurants</h2>
+    <div class="filter-row" id="popularChips"></div>
+    <div class="card" id="recentCard"><div class="row"><b class="grow">Recent Searches</b><button class="mini btn-ghost" onclick="clearRecent()">Clear</button></div><div class="filter-row" id="recentBox"></div></div>
+    <div id="searchMeta" class="muted" style="margin-top:10px"></div>
+    <div id="restList"></div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <div class="suggest">
-      <div class="row">🔎 <input type="text" id="q" placeholder="Restaurant ya dish search karein…" oninput="onSearchInput()" style="border:none;font-size:15px;padding:4px" autocomplete="off"></div>
-      <div class="suggest-list" id="suggestList" style="display:none"></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="chip on" id="tabDish" onclick="setSearchTab('dish')">🍽️ Dishes</button>
-      <button class="chip" id="tabRest" onclick="setSearchTab('restaurant')">🏪 Restaurants</button>
-      <button class="chip" id="vegChip" onclick="toggleVeg()">🥬 Veg only: Off</button>
-    </div>
-    <div class="filter-row" id="filterRow">
-      <button class="chip" id="fltRating" onclick="toggleFilter('rating4')">⭐ 4.0+</button>
-      <button class="chip" id="fltFast" onclick="toggleFilter('fast')">⚡ Fast delivery</button>
-      <button class="chip" id="fltVegRest" onclick="toggleFilter('pureVeg')">🥬 Pure Veg</button>
-      <select id="sortSel" onchange="setSort(this.value)" style="width:auto;min-height:36px;border-radius:999px;font-weight:700;font-size:13px">
-        <option value="rel">Sort: Relevance</option>
-        <option value="rating">Rating: High to Low</option>
-        <option value="fast">Delivery: Fastest</option>
-        <option value="costLow">Cost: Low to High</option>
-        <option value="costHigh">Cost: High to Low</option>
-      </select>
-    </div>
-    <div class="filter-row" id="cuisineChips"></div>
-  </div>
-<div id="homeSections">
-  <div class="home-greet"><b id="greetTxt">Namaste 👋</b><span>Aaj kya khane ka mood hai?</span></div>
-  <h2 class="sec">Offers — live restaurants se</h2>
-  <div class="offer-row" id="offerCarousel"></div>
-  <h2 class="sec">Kya khayenge?</h2>
-  <div class="cat-grid" id="catGrid"></div>
-  <div class="card" id="recentCard"><div class="row"><b class="grow">Recent searches</b><button class="mini btn-ghost" onclick="clearRecent()">Clear</button></div><div class="filter-row" id="recentBox"></div><div class="muted" style="margin-top:8px">Trending</div><div class="filter-row" id="trendingBox"></div></div>
-  <div id="favSection"><h2 class="sec">Favourites ❤️</h2><div id="favList"></div></div>
-  <h2 class="sec">Top Rated ⭐</h2><div class="rail" id="topRatedRail"></div>
-  <h2 class="sec">Fast Delivery ⚡</h2><div class="rail" id="fastRail"></div>
-  <h2 class="sec">Pure Veg 🥬</h2><div class="rail" id="vegRail"></div>
-  <div class="filter-row" style="margin-top:6px"><button class="chip" id="fltFav" onclick="toggleFavFilter()">❤️ Favourites only</button></div>
-  <h2 class="sec">All Restaurants</h2>
-  </div>
-  <div id="searchMeta" class="muted" style="margin-top:10px"></div>
-  <div id="restList"></div>
 </section>
 
 <!-- ============ MENU ============ -->
@@ -299,39 +308,55 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
 
 <!-- ============ CART ============ -->
 <section class="view" id="v-cart">
-  <div class="card deliver" style="margin-top:14px;cursor:pointer" onclick="go('address')">
-    <div class="pin">📍</div>
-    <div class="grow"><b id="delTitle">Address select karein</b><div class="muted" id="delAddr">—</div></div>
-    <div style="font-size:20px;color:var(--muted)">›</div>
+  <div class="card" style="margin-top:14px">
+    <b style="font-size:16px">Select Delivery Address</b>
+    <p class="muted">Prices for Home. Pick a saved address to order.</p>
+    <div id="cartAddrBox"></div>
   </div>
-
   <h2 class="sec">Your Order <span class="muted" style="float:right;font-size:13px" id="cartMeta"></span></h2>
   <div id="cartBox"></div>
-
+  <div class="card"><label class="fl" style="margin-top:0">Add cooking request</label><textarea id="cookReq" rows="2" placeholder="Jaise: kam mirch, extra cheese, bina pyaaz"></textarea><p class="muted">Ye request sirf is device pe save hoti hai aur checkout summary me dikhegi.</p></div>
   <div class="card row">
     <div style="width:52px;height:52px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:26px;flex:none">🕵️</div>
     <div class="grow"><b>Incognito mode</b><div class="muted" id="incogTxt">Off — order history me dikhega</div></div>
     <button class="switch" id="incog" role="switch" aria-checked="false" aria-label="Incognito mode" onclick="toggleIncog()"></button>
   </div>
-
   <div id="saveProgress"></div>
-  <div class="card"><label class="fl" style="margin-top:0">Delivery instructions (optional)</label><textarea id="delNote" rows="2" placeholder="Jaise: Gate pe call karein, bina pyaaz, jaldi deliver karein"></textarea><p class="muted">Ye note sirf is device pe save hota hai aur checkout summary me dikhega.</p></div>
+  <div class="card"><label class="fl" style="margin-top:0">Delivery instructions (optional)</label><textarea id="delNote" rows="2" placeholder="Jaise: Gate pe call karein, jaldi deliver karein"></textarea><p class="muted">Ye note sirf is device pe save hota hai aur checkout summary me dikhega.</p></div>
   <div id="areaAlert"></div>
   <div id="couponBox"></div>
   <div id="billBox"></div>
+  <div class="row" style="margin-top:12px"><button class="btn btn-ghost grow" onclick="refreshBill()">↻ Refresh bill</button></div>
 </section>
 
 <!-- ============ ORDERS ============ -->
 <section class="view" id="v-orders">
   <h2 class="sec">My Orders</h2>
   <p class="muted">Sirf aapke account ke asli Toing orders dikhte hain — koi sample order nahi hai.</p>
-  <div class="row" style="margin-top:10px"><button class="btn btn-ghost" onclick="loadOrders()">↻ Refresh</button><button class="btn btn-ghost" onclick="go('search')">🔍 Naya order karein</button></div>
+  <div class="filter-row">
+    <button class="chip on" id="ordTabAcct" onclick="setOrdersTab('account')">This Account</button>
+    <button class="chip" id="ordTabHour" onclick="setOrdersTab('hour')">Last 1 Hour <span id="ordHourCount" class="count-badge">0</span></button>
+    <button class="btn btn-ghost" style="margin-left:auto" onclick="loadOrders()">↻ Refresh</button>
+  </div>
+  <p class="muted" id="ordHourNote" style="display:none">Orders you place here show up for 60 minutes.</p>
   <div id="orderList"></div>
 </section>
 
-<!-- ============ TOOLS ============ -->
+<!-- ============ BULK (#tools) ============ -->
 <section class="view" id="v-tools">
-  <h2 class="sec">Tools</h2>
+  <h2 class="sec">Bulk</h2>
+  <div class="card row" onclick="openBulkClaim()" style="cursor:pointer">
+    <div style="font-size:30px">💸</div>
+    <div class="grow"><b>Bulk Claim</b><div class="muted">Claim refer ₹50 free cash — ₹50 per account</div><div class="muted" style="margin-top:4px"><b id="claimableCount" style="color:var(--ink)">0</b> accounts can claim</div></div>
+    <div style="font-size:20px;color:var(--muted)">›</div>
+  </div>
+  <div class="card row" onclick="openBulkOrder()" style="cursor:pointer">
+    <div style="font-size:30px">🛒</div>
+    <div class="grow"><b>Bulk Order</b><div class="muted">Order from many accounts at same time — 10 max at once</div><div class="muted" style="margin-top:4px"><b id="freshCount" style="color:var(--ink)">0</b> fresh accounts</div></div>
+    <div style="font-size:20px;color:var(--muted)">›</div>
+  </div>
+
+  <h2 class="sec">Settings</h2>
   <div class="card row">
     <div style="font-size:30px">💸</div>
     <div class="grow"><b>Refer Cash — ₹50</b><div class="muted">New account pe ₹50 refer cash — ₹100+ ke cart pe auto-apply hota hai. Balance: <b style="color:var(--ink)" id="referBalTxt">₹50</b></div></div>
@@ -355,7 +380,7 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
   <div class="card row"><div style="font-size:26px">🌙</div><div class="grow"><b>Dark mode</b><div class="muted">System setting se, ya yahan se on/off karein.</div></div><button class="btn btn-ghost" id="themeToggle" onclick="toggleTheme()">Toggle</button></div>
   <div class="card">
     <b>⚙️ Backend (Vercel)</b>
-    <p class="muted">Ye mini app GitHub Pages pe static hai; OTP, restaurants aur orders ke liye Vercel backend use hota hai. Vercel deploy ke baad uska URL yahan set karein.</p>
+    <p class="muted">OTP, restaurants aur orders ke liye Vercel backend use hota hai. Vercel deploy ke baad uska URL yahan set karein.</p>
     <label class="fl">Backend URL</label>
     <input type="text" id="apiBaseIn" placeholder="https://toing-orderbot.vercel.app">
     <div class="row" style="margin-top:10px">
@@ -366,7 +391,7 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
   </div>
   <div class="card">
     <b>🔀 Proxy</b>
-    <p class="muted">Server ke calls kis proxy se ja rahe hain — yahan se proxy add / change / remove karein. Bina redeploy ke turant lagta hai. Sirf host dikhta hai, password kabhi nahi dikhta.</p>
+    <p class="muted">Server ke calls kis proxy se ja rahe hain — yahan se proxy add / change / remove karein. Sirf host dikhta hai, password kabhi nahi dikhta.</p>
     <div class="row" style="margin-top:8px"><span class="muted">Status:</span><b id="proxyStatusTxt">Checking…</b></div>
     <div class="muted" id="proxyHostTxt" style="margin-top:4px"></div>
     <label class="fl" style="margin-top:10px">Proxy URL</label>
@@ -396,7 +421,7 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
   </div>
 </section>
 
-<footer class="muted" style="text-align:center;padding:24px 0 10px;font-size:12.5px">Toing • Real orders • Real payments • No demo</footer>
+<footer class="muted" style="text-align:center;padding:24px 0 10px;font-size:12.5px">Toing Pro • Real orders • Real payments • No demo</footer>
 </div>
 
 <!-- Pay bar -->
@@ -407,12 +432,12 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
 
 <!-- Bottom nav -->
 <nav><div class="nav-in">
-  <button data-t="accounts" onclick="go('accounts')"><span class="ic">👤</span>Accounts</button>
+  <button data-t="accounts" onclick="go('accounts')" class="on"><span class="ic">👤</span>Accounts</button>
   <button data-t="address" onclick="go('address')"><span class="ic">📍</span>Address</button>
-  <button data-t="search" onclick="go('search')" class="on"><span class="ic">🔍</span>Search</button>
+  <button data-t="search" onclick="go('search')"><span class="ic">🔍</span>Search</button>
   <button data-t="cart" onclick="go('cart')"><span class="ic">🛒</span>Cart <span id="cartCount" class="cart-badge"></span></button>
   <button data-t="orders" onclick="go('orders')"><span class="ic">🕘</span>Orders</button>
-  <button data-t="tools" onclick="go('tools')"><span class="ic">⚡</span>Tools</button>
+  <button data-t="tools" onclick="go('tools')"><span class="ic">⚡</span>Bulk</button>
 </div></nav>
 
 <!-- Pay sheet -->
@@ -439,12 +464,13 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
 <div class="sheet-bg" id="dishSheetBg" onclick="closeDishSheet()"></div>
 <div class="sheet" id="dishSheet"><div id="dishSheetBody"></div></div>
 
+<div class="sheet-bg" id="genSheetBg" onclick="closeGenSheet()"></div>
+<div class="sheet" id="genSheet"><div id="genSheetBody"></div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* ================= Config: backend ================= */
-/* Vercel deploy ke baad project ka URL yahan default hai. User Tools tab se
-   badal sakta hai (localStorage me save hota hai) ya ?api= URL se override. */
 var DEFAULT_API_BASE = 'https://toing-orderbot.vercel.app';
 function apiBase(){
   try{
@@ -462,7 +488,7 @@ async function api(path, opts){
   var headers = {'Content-Type':'application/json'};
   try{
     var px = localStorage.getItem('toing_proxy');
-    if(px) headers['X-Toing-Proxy'] = px;  /* per-device proxy override (Tools → Proxy) */
+    if(px) headers['X-Toing-Proxy'] = px;
   }catch(e){}
   var res = await fetch(apiUrl(path), {
     method: o.method || 'GET',
@@ -474,14 +500,26 @@ async function api(path, opts){
   return {status: res.status, data: data};
 }
 
-/* ================= State (sirf user ka apna data — koi pre-seed nahi) ================= */
+/* ================= State ================= */
 function loadLS(k, fb){ try{ var v = JSON.parse(localStorage.getItem(k)); return v==null?fb:v; }catch(e){ return fb; } }
 function saveLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+/* Seeded address — sirf user ki apni pehle di hui instruction se (DMart,
+   Pratap Nagar, Jaipur). Pro app ke saved addresses/cart/accounts yahan
+   kabhi copy nahi kiye gaye. Sirf tab seed hota hai jab user ke paas koi
+   saved address hi nahi hai. Receiver details blank hain — user Edit se
+   bhar sakta hai. */
+function seedAddresses(){
+  var addrs = loadLS('toing_addresses', []);
+  if(addrs && addrs.length) return addrs;
+  var seed = [{id:'ad-seed-dmart', label:'Home', text:'172/240, Sanganer, Sector 17, Pratap Nagar, Jaipur 302033', city:'Jaipur', receiverName:'', receiverMobile:'', lat:26.802674, lng:75.809688, sel:true, note:''}];
+  saveLS('toing_addresses', seed);
+  return seed;
+}
 var state = {
-  tab: 'search', searchTab: 'dish', vegOnly: false,
-  lat: 26.802674, lng: 75.809688, locName: 'DMart, Pratap Nagar, Jaipur',
+  tab: 'accounts', searchTab: 'restaurant', vegOnly: false,
+  lat: null, lng: null, locName: '', locChosen: false,
   accounts: loadLS('toing_accounts', []),
-  addresses: loadLS('toing_addresses', []),
+  addresses: seedAddresses(),
   cart: loadLS('toing_cart', {restId:null, restName:'', items:{}}),
   coupon: loadLS('toing_coupon', null),
   referBalance: 50,
@@ -489,16 +527,21 @@ var state = {
   pendingOrders: loadLS('toing_pending_orders', []),
   restaurants: [], dishes: [], searchResults: [],
   menuRest: null, menuItems: [],
-  otpSession: null, // {mobile, tid, sid, deviceId}
-  prepared: null,   // checkout_prepare ka response
-  ordersCache: null,
+  otpSession: null,
+  prepared: null,
+  ordersCache: null, ordersTab: 'account', ordersTriedBrowser: false,
   filters: {rating4:false, fast:false, pureVeg:false},
   sort: 'rel',
   menuQuery: '', menuCat: 'All', menuCats: [], menuSort: 'rel', favOnly: false,
-  addonSel: {},       // dishId -> {choiceId: {name, price}}
+  addonSel: {},
   orderDetailIdx: -1,
   editingAddrId: null,
-  warmUpReady: false
+  warmUpReady: false,
+  acctTab: 'num', acctFilter: 'all',
+  jitter: loadLS('toing_jitter', false),
+  receiverDiff: loadLS('toing_receiver_diff', false),
+  bulkClaim: {step:1, sel:[], filter:'unclaimed', q:''},
+  bulkOrder: {step:1, sel:[], filter:'all', q:'', addrId:null, coupon:'', prepared:[], checking:false}
 };
 function saveState(){ saveLS('toing_accounts', state.accounts); saveLS('toing_addresses', state.addresses); saveLS('toing_cart', state.cart); saveLS('toing_coupon', state.coupon); saveLS('toing_pending_orders', state.pendingOrders); }
 try{
@@ -519,22 +562,18 @@ function go(tab){
   document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
   var el = $('v-'+tab); if(el) el.classList.add('active');
   document.querySelectorAll('.nav-in button').forEach(function(b){ b.classList.toggle('on', b.dataset.t===tab); });
-  if(tab==='search') loadRestaurants();
   if(tab==='orders') loadOrders();
   if(tab==='cart') renderCart();
-  if(tab==='tools') loadProxyStatus();
+  if(tab==='tools') { loadProxyStatus(); renderBulkCounts(); }
+  if(tab==='search') renderSearchView();
   renderAll(); window.scrollTo(0,0);
 }
-function refreshAll(){ loadRestaurants(); renderAll(); toast('Refresh ho gaya ✓'); }
+function refreshAll(){ renderAll(); toast('Refresh ho gaya ✓'); }
 function activeAccount(){ return state.accounts.find(function(a){ return a.active; }) || null; }
 function selAddr(){ return state.addresses.find(function(a){ return a.sel; }) || state.addresses[0] || null; }
 function cartCount(){ var n=0; for(var k in state.cart.items) n += state.cart.items[k].qty; return n; }
-function cartRestId(){ return state.cart.restId; }
 function waitMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function debounce(fn, ms){ var t; return function(){ var a=arguments, c=this; clearTimeout(t); t=setTimeout(function(){ fn.apply(c, a); }, ms); }; }
-
-
-/* ================= Advanced v2 helpers: haptics, theme, favourites, recent, home ================= */
 function haptic(kind){
   try{ if(window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback){ if(kind==='success'||kind==='error'||kind==='warning'){ Telegram.WebApp.HapticFeedback.notificationOccurred(kind); } else { Telegram.WebApp.HapticFeedback.impactOccurred(kind||'light'); } } }catch(e){}
 }
@@ -542,7 +581,9 @@ function initTheme(){
   try{
     var saved = localStorage.getItem('toing_theme');
     if(saved === 'dark' || saved === 'light'){ document.documentElement.setAttribute('data-theme', saved); }
-    var b = $('themeToggle'); if(b) b.textContent = (document.documentElement.getAttribute('data-theme') === 'dark') ? '☀️ Light' : '🌙 Dark';
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var b = $('themeToggle'); if(b) b.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    var hb = $('themeBtn'); if(hb) hb.textContent = dark ? '☀️' : '🌙';
   }catch(e){}
 }
 function toggleTheme(){
@@ -552,6 +593,11 @@ function toggleTheme(){
   document.documentElement.setAttribute('data-theme', next);
   try{ localStorage.setItem('toing_theme', next); }catch(e){}
   initTheme(); haptic('light'); toast(next === 'dark' ? 'Dark mode on 🌙' : 'Light mode on ☀️');
+}
+function openGenSheet(html){ $('genSheetBody').innerHTML = html; $('genSheetBg').classList.add('open'); $('genSheet').classList.add('open'); }
+function closeGenSheet(){ $('genSheetBg').classList.remove('open'); $('genSheet').classList.remove('open'); }
+function storeBannerInfo(){
+  toast('Store bot ka link is build me set nahi hai — accounts yahin se OTP/JSON se add karein');
 }
 var favs = loadLS('toing_favourites', {rests: [], dishes: []});
 function saveFavs(){ saveLS('toing_favourites', favs); }
@@ -563,22 +609,9 @@ function toggleFav(kind, id, ev){
   var i = arr.indexOf(String(id));
   if(i > -1){ arr.splice(i, 1); toast('Favourite se hata diya'); }
   else { arr.push(String(id)); toast('Favourite me save ho gaya ❤️'); }
-  saveFavs(); renderSearch(); renderFavSection();
+  saveFavs(); renderSearch();
 }
-function toggleFavFilter(){ state.favOnly = !state.favOnly; var el = $('fltFav'); if(el) el.classList.toggle('on', state.favOnly); renderSearch(); }
-var CATEGORIES = [
-  {name:'Biryani', icon:'🍚', q:'Biryani'}, {name:'Pizza', icon:'🍕', q:'Pizza'},
-  {name:'Burger', icon:'🍔', q:'Burger'}, {name:'North Indian', icon:'🍛', q:'North Indian'},
-  {name:'South Indian', icon:'🥞', q:'South Indian'}, {name:'Chinese', icon:'🍜', q:'Chinese'},
-  {name:'Desserts', icon:'🍰', q:'Desserts'}, {name:'Beverages', icon:'🥤', q:'Beverages'},
-  {name:'Rolls', icon:'🌯', q:'Rolls'}, {name:'Sandwich', icon:'🥪', q:'Sandwich'},
-  {name:'Momos', icon:'🥟', q:'Momos'}, {name:'Thali', icon:'🍱', q:'Thali'}
-];
-function renderCatGrid(){
-  var el = $('catGrid'); if(!el) return;
-  el.innerHTML = CATEGORIES.map(function(c){ return '<button class="cat-item" onclick="pickCategory(\'' + c.q + '\')"><span>' + c.icon + '</span>' + esc(c.name) + '</button>'; }).join('');
-}
-function pickCategory(q){ $('q').value = q; setSearchTab('dish'); runSearch(q); window.scrollTo(0, 0); }
+function toggleFavFilter(){ state.favOnly = !state.favOnly; renderSearch(); }
 function saveRecent(q){
   if(!q) return;
   var r = loadLS('toing_recent_searches', []);
@@ -588,41 +621,19 @@ function saveRecent(q){
 function renderRecent(){
   var el = $('recentBox'); if(!el) return;
   var r = loadLS('toing_recent_searches', []);
-  el.innerHTML = r.length ? r.map(function(q){ return '<button class="chip" onclick="pickSuggest(\'' + esc(q).replace(/'/g, "\\'") + '\')">' + esc(q) + '</button>'; }).join('') : '<span class="muted">Abhi koi recent search nahi hai.</span>';
-  var tr = $('trendingBox'); if(tr) tr.innerHTML = CATEGORIES.slice(0, 6).map(function(c){ return '<button class="chip" onclick="pickCategory(\'' + c.q + '\')">' + c.icon + ' ' + esc(c.name) + '</button>'; }).join('');
+  el.innerHTML = r.length ? r.map(function(q){ return '<button class="chip" onclick="pickSuggest(\'' + esc(q).replace(/'/g, "\\'") + '\')">' + esc(q) + '</button>'; }).join('') : '<span class="muted">No Recent Searches</span>';
 }
 function clearRecent(){ saveLS('toing_recent_searches', []); renderRecent(); toast('Recent searches clear ho gayi'); }
+var POPULAR = ['Domino\'s', 'KFC', 'McDonald\'s', 'Pizza Hut', 'Burger King', 'Subway', 'Wow! Momo', 'Haldiram'];
+function renderPopular(){
+  var el = $('popularChips'); if(!el) return;
+  el.innerHTML = POPULAR.map(function(p){ return '<button class="chip" onclick="pickPopular(\'' + esc(p).replace(/'/g, "\\'") + '\')">' + esc(p) + '</button>'; }).join('');
+}
+function pickPopular(p){ var q = $('q'); if(q) q.value = p; setSearchTab('restaurant'); runSearch(p); }
 function restHeroImg(R){
   if(R.imageId) return '<img class="rest-hero" loading="lazy" src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_400/' + esc(R.imageId) + '" alt="" onerror="this.style.display=\'none\'">';
   return '<div class="rest-hero" style="background:var(--grad);display:grid;place-items:center;font-size:48px;color:#fff">🍽️</div>';
 }
-function railCard(R){
-  return '<div class="rail-card" onclick="openMenu(\'' + R.id + '\')">' + (R.imageId ? '<img loading="lazy" src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_400/' + esc(R.imageId) + '" alt="" onerror="this.style.display=\'none\'">' : '<div style="height:96px;background:var(--grad);display:grid;place-items:center;font-size:32px;color:#fff">🍽️</div>') + '<div class="rb"><b>' + esc(R.name) + '</b><div class="muted">★ ' + esc(R.avgRatingString || R.avgRating || '—') + ' • ' + esc(R.slaString || '') + '</div>' + (R.discountHeader ? '<div style="color:var(--sky-dark);font-weight:700;font-size:12px">' + esc(R.discountHeader) + '</div>' : '') + '</div></div>';
-}
-function renderHomeSections(show){ var el = $('homeSections'); if(el) el.style.display = show ? '' : 'none'; }
-function renderOffers(){
-  var el = $('offerCarousel'); if(!el) return;
-  var withOff = (state.restaurants || []).filter(function(R){ return R.discountHeader; }).slice(0, 8);
-  el.innerHTML = withOff.map(function(R){ return '<div class="offer-card" onclick="openMenu(\'' + R.id + '\')"><b>' + esc(R.discountHeader) + '</b><div>' + esc(R.discountSubHeader || '') + '</div><div style="margin-top:8px;font-weight:700">' + esc(R.name) + ' →</div></div>'; }).join('');
-  el.style.display = withOff.length ? '' : 'none';
-  var h = el.previousElementSibling; if(h) h.style.display = withOff.length ? '' : 'none';
-}
-function renderRails(){
-  var rests = state.restaurants || [];
-  var top = rests.slice().sort(function(a,b){ return (b.avgRating||0)-(a.avgRating||0); }).slice(0, 8);
-  var fast = rests.filter(function(R){ return R.deliveryTime && R.deliveryTime <= 30; }).sort(function(a,b){ return (a.deliveryTime||999)-(b.deliveryTime||999); }).slice(0, 8);
-  var veg = rests.filter(function(R){ return R.veg === true; }).slice(0, 8);
-  var set = function(id, arr){ var el = $(id); if(!el) return; el.innerHTML = arr.length ? arr.map(railCard).join('') : '<span class="muted">Is list me abhi koi restaurant nahi hai.</span>'; };
-  set('topRatedRail', top); set('fastRail', fast); set('vegRail', veg);
-}
-function renderFavSection(){
-  var el = $('favList'); if(!el) return;
-  var fr = (state.restaurants || []).filter(function(R){ return isFav('rest', R.id); });
-  var fd = (state.dishes || []).concat(state.menuItems || []).filter(function(d){ return isFav('dish', d.id); });
-  if(!fr.length && !fd.length){ el.innerHTML = '<div class="card muted">Abhi koi favourite nahi hai — restaurant ya dish pe ❤️ dabayein.</div>'; return; }
-  el.innerHTML = (fr.length ? fr.map(restCard).join('') : '') + (fd.length ? '<div class="card">' + fd.map(function(d){ return dishCard(d); }).join('') + '</div>' : '');
-}
-function renderHome(){ renderOffers(); renderRails(); renderFavSection(); renderRecent(); renderCuisineChips(); }
 function skeletonHtml(n){ var s = ''; for(var i=0;i<(n||4);i++) s += '<div class="skel"></div>'; return s; }
 function timelineHtml(status){
   var s = String(status || '').toLowerCase();
@@ -637,23 +648,10 @@ function timelineHtml(status){
 function reorderOrder(i){
   var o = (state.ordersCache || [])[i]; if(!o) return;
   haptic('light');
-  $('q').value = o.restaurant || '';
+  var q = $('q'); if(q) q.value = o.restaurant || '';
   setSearchTab('restaurant'); runSearch(o.restaurant || ''); go('search');
   toast('Dobara order ke liye "' + (o.restaurant || '') + '" search kar rahe hain');
 }
-function openDish(dishId){
-  var d = findDish(dishId); if(!d){ toast('Dish ka data nahi mila'); return; }
-  haptic('light');
-  var qty = (state.cart.items[d.id] || {}).qty || 0;
-  var img = d.imageId ? '<img class="dish-hero" loading="lazy" src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_400/' + esc(d.imageId) + '" alt="">' : '<div class="dish-hero" style="background:var(--sky-soft);display:grid;place-items:center;font-size:48px">🍽️</div>';
-  $('dishSheetBody').innerHTML = img + '<div class="row" style="margin-top:12px">' + vegBadge(d) + '<b style="font-size:18px" class="grow">' + esc(d.name) + '</b><button class="fav-btn' + (isFav('dish', d.id) ? ' on' : '') + '" onclick="toggleFav(\'dish\',\'' + d.id + '\');openDish(\'' + d.id + '\')">' + (isFav('dish', d.id) ? '❤️' : '🤍') + '</button></div>'
-    + '<div class="muted">' + esc(d.category || '') + (d.restaurant ? ' • ' + esc(d.restaurant.name) : '') + '</div><p class="muted">' + esc(d.description || 'Is dish ka description Toing se nahi mila.') + '</p><b style="font-size:18px">' + money(d.price) + '</b>'
-    + (d.addons && d.addons.length ? '<div class="muted" style="margin-top:8px">Addons — neeche se select karein, phir ADD dabayein (addon price bill me jud jayega):</div>' + d.addons.map(function(g){ return '<div class="muted" style="margin-top:6px"><b>' + esc(g.groupName || 'Addons') + '</b><br>' + g.choices.map(function(ch){ var sel = (state.addonSel[d.id] || {})[ch.id]; return '<label style="display:inline-block;margin:2px 6px 2px 0"><input type="checkbox" style="min-height:0;width:auto" ' + (sel ? 'checked' : '') + ' onchange="event.stopPropagation();setAddon(\'' + d.id + '\',\'' + ch.id + '\',\'' + esc(ch.name).replace(/'/g, "\\'") + '\',' + ch.price + ',this.checked)"> ' + esc(ch.name) + ' +' + money(ch.price) + '</label>'; }).join(''); }).join('') : '')
-    + '<div class="row" style="margin-top:16px">' + (qty === 0 ? '<button class="btn btn-green grow" onclick="chgDish(\'' + d.id + '\',1);closeDishSheet()">Add to Cart — ' + money(d.price) + '</button>' : stepperHtml(d.id, qty) + '<button class="btn btn-green grow" onclick="closeDishSheet();go(\'cart\')">Cart dekhein →</button>') + '</div>'
-    + '<button class="btn btn-ghost grow" style="width:100%;margin-top:10px" onclick="closeDishSheet()">Close</button>';
-  $('dishSheetBg').classList.add('open'); $('dishSheet').classList.add('open');
-}
-function closeDishSheet(){ var b = $('dishSheetBg'); if(b) b.classList.remove('open'); var s = $('dishSheet'); if(s) s.classList.remove('open'); renderSearch(); }
 function logoutActive(){ state.accounts.forEach(function(a){ a.active = false; }); saveState(); renderAccounts(); toast('Logout ho gaya — koi account active nahi hai'); }
 
 /* ================= Bill logic (backend jaisi hi — BHIMNEW/PAYTMUPI cashback/refer/GST 5%) ================= */
@@ -672,26 +670,83 @@ function bill(){
   return {total: total, couponOff: couponOff, couponMsg: couponMsg, cashback: cashback, referOff: referOff, referMsg: referMsg, gst: gst, deliveryFee: null, deliveryFeePending: true, toPay: toPay};
 }
 
+/* ================= JWT helpers (JSON login: naam/customerId tid/token se) ================= */
+function decodeJwt(t){
+  try{
+    var chunk = String(t || '').split('.')[1];
+    if(!chunk) return {};
+    chunk += '='.repeat((4 - chunk.length % 4) % 4);
+    var s = atob(chunk.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(decodeURIComponent(escape(s)));
+  }catch(e){ return {}; }
+}
+function jwtUserId(t){
+  var d = decodeJwt(t);
+  var uid = String(d.user_id || '').trim();
+  if(uid && uid !== '0') return uid;
+  var m = /userId~(\d+)/.exec(String(d.sub || ''));
+  if(m && m[1] !== '0') return m[1];
+  return '';
+}
+function deriveLogin(j){
+  var token = String(j.token || j.access_token || j.accessToken || '');
+  var tid = String(j.tid || '');
+  if(!token && tid) token = tid;
+  var cid = String(j.customerId || j.customer_id || j.userId || j.user_id || j.id || '');
+  if(cid === '0') cid = '';
+  if(!cid && tid) cid = jwtUserId(tid);
+  if(!cid && token) cid = jwtUserId(token);
+  var sid = String(j.sid || j.sessionId || j.session_id || '');
+  if(!sid && tid) sid = String(decodeJwt(tid).sid || '');
+  return {mobile: String(j.mobile || j.phone || ''), name: String(j.name || j.fullName || '') || 'User', token: token, sid: sid, tid: tid, deviceId: String(j.deviceId || j.device_id || ''), customerId: cid};
+}
+
 /* ================= Accounts ================= */
+function setAcctTab(t){
+  state.acctTab = t;
+  $('acctTabNum').classList.toggle('on', t==='num');
+  $('acctTabJson').classList.toggle('on', t==='json');
+  $('acctNumPane').style.display = t==='num' ? '' : 'none';
+  $('acctJsonPane').style.display = t==='json' ? '' : 'none';
+}
+function setAcctFilter(f){
+  state.acctFilter = f;
+  $('fltAcctAll').classList.toggle('on', f==='all');
+  $('fltAcctFresh').classList.toggle('on', f==='fresh');
+  $('fltAcctUsed').classList.toggle('on', f==='used');
+  renderAccounts();
+}
 function renderAccounts(){
   var act0 = activeAccount();
   var ph = $('profileHead');
   if(ph){
     ph.innerHTML = act0 ? '<div class="card"><div class="profile-head"><div class="avatar">' + esc((act0.name||'U').charAt(0)) + '</div><div class="grow"><b style="font-size:17px">' + esc(act0.name || 'User') + '</b><div class="muted">+91 ' + esc(act0.mobile) + ' • Customer ID: ' + esc(act0.customerId || '—') + '</div><div class="muted">💰 Wallet / Refer balance: ₹' + state.referBalance + ' • ' + state.accounts.length + ' account(s)</div></div><button class="mini btn-ghost" onclick="logoutActive()">Logout</button></div></div>' : '<div class="card muted">Login nahi hai — OTP ya JSON se login karein, phir profile yahan dikhega.</div>';
   }
-  var list = state.accounts;
+  var q = ($('acctSearch') && $('acctSearch').value || '').trim().toLowerCase();
+  var list = state.accounts.filter(function(a){
+    if(state.acctFilter === 'fresh' && a.used) return false;
+    if(state.acctFilter === 'used' && !a.used) return false;
+    if(q && (String(a.mobile).indexOf(q) === -1) && (String(a.name||'').toLowerCase().indexOf(q) === -1)) return false;
+    return true;
+  });
+  var cnt = $('acctCount'); if(cnt) cnt.textContent = state.accounts.length;
   $('acctList').innerHTML = list.length ? list.map(function(a){
-    return '<div class="card acct-card"><div class="avatar">' + esc((a.name||'U').charAt(0)) + '</div><div class="grow"><div class="row"><b style="font-size:16px">+91 ' + esc(a.mobile) + '</b>' + (a.active?'<span class="tag">ACTIVE</span>':'') + (a.used?'<span class="tag" style="background:var(--red-bg);color:var(--red)">USED</span>':'<span class="tag">UNUSED</span>') + '</div>'
+    return '<div class="card acct-card"><div class="avatar">' + esc((a.name||'U').charAt(0)) + '</div><div class="grow"><div class="row"><b style="font-size:16px">+91 ' + esc(a.mobile) + '</b>' + (a.active?'<span class="tag">ACTIVE</span>':'') + (a.used?'<span class="tag" style="background:var(--red-bg);color:var(--red)">USED</span>':'<span class="tag">FRESH</span>') + (a.claimedRefer?'<span class="tag">REFER CLAIMED</span>':'') + '</div>'
     + '<div class="acct-meta">' + esc(a.name||'User') + '<br>Customer ID: ' + esc(a.customerId||'—') + '</div>'
     + '<div class="acct-actions">'
     + (a.active ? '' : '<button class="mini btn-green" onclick="setActive(\'' + a.id + '\')">Select</button>')
     + '<button class="mini btn-ghost" onclick="copyLoginJson(\'' + a.id + '\')">📋 Copy JSON</button>'
-    + '<button class="mini btn-ghost" onclick="markUsed(\'' + a.id + '\')">' + (a.used ? 'Mark Unused' : 'Mark Used') + '</button>'
-    + '<button class="mini btn-ghost" onclick="exportOne(\'' + a.id + '\')">Export JSON</button>'
+    + '<button class="mini btn-ghost" onclick="markUsed(\'' + a.id + '\')">' + (a.used ? 'Mark Fresh' : 'Mark Used') + '</button>'
+    + '<button class="mini btn-ghost" onclick="exportOne(\'' + a.id + '\')">Export</button>'
     + '<button class="mini btn-danger" onclick="delAcct(\'' + a.id + '\')">Delete</button></div></div></div>';
-  }).join('') : '<div class="card muted">Koi account save nahi hai — upar OTP ya JSON se login karein.</div>';
+  }).join('') : '<div class="card muted">' + (state.accounts.length ? 'Is filter/search me koi account nahi hai.' : 'No saved accounts yet — upar OTP ya JSON se login karein.') + '</div>';
   var act = activeAccount();
   $('acctPillTxt').textContent = act ? ('+91 ' + String(act.mobile).slice(0,6) + '…') : 'Login karein';
+  renderBulkCounts();
+}
+function renderBulkCounts(){
+  var c = $('claimableCount'); if(c) c.textContent = state.accounts.filter(function(a){ return !a.claimedRefer; }).length;
+  var f = $('freshCount'); if(f) f.textContent = state.accounts.filter(function(a){ return !a.used; }).length;
 }
 function loginJsonText(a){ return JSON.stringify({mobile:a.mobile, name:a.name, token:a.token, sid:a.sid, tid:a.tid, deviceId:a.deviceId, customerId:a.customerId}, null, 2); }
 function copyLoginJson(id){
@@ -709,46 +764,64 @@ function fallbackCopy(txt){
   try{ document.execCommand('copy'); }catch(e){}
   document.body.removeChild(ta);
 }
+function copyLoginUrl(){
+  var url = location.href.split('#')[0];
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast('Login URL copy ho gaya 📋'); }, function(){ fallbackCopy(url); toast('Login URL copy ho gaya 📋'); }); return; }
+  }catch(e){}
+  fallbackCopy(url); toast('Login URL copy ho gaya 📋');
+}
+function manualOtp(){
+  var box = $('otpBox');
+  if(box) box.style.display = 'block';
+  var v = $('otpVal'); if(v) v.focus();
+  toast('OTP manually daalein — SMS se aaya 6-digit OTP');
+}
 function setActive(id){ state.accounts.forEach(function(a){ a.active = (a.id===id); }); saveState(); renderAccounts(); state.ordersCache = null; toast('Account switch ho gaya ✓'); }
 function markUsed(id){ var a = state.accounts.find(function(x){ return x.id===id; }); if(a){ a.used = !a.used; saveState(); renderAccounts(); } }
 function delAcct(id){ state.accounts = state.accounts.filter(function(x){ return x.id!==id; }); saveState(); renderAccounts(); toast('Account delete ho gaya'); }
+function removeAllAccounts(){
+  if(!state.accounts.length){ toast('Koi account hi nahi hai'); return; }
+  if(!confirm('Saare ' + state.accounts.length + ' saved accounts delete kar dein?')) return;
+  state.accounts = []; saveState(); renderAccounts(); toast('Saare accounts delete ho gaye');
+}
 function download(name, text){ var b = new Blob([text], {type:'application/json'}); var u = URL.createObjectURL(b); var l = document.createElement('a'); l.href = u; l.download = name; l.click(); URL.revokeObjectURL(u); }
-function exportOne(id){ var a = state.accounts.find(function(x){ return x.id===id; }); if(!a) return; download('toing-account-' + a.mobile + '.json', JSON.stringify({mobile:a.mobile, name:a.name, token:a.token, sid:a.sid, tid:a.tid, deviceId:a.deviceId, customerId:a.customerId}, null, 2)); toast('JSON export ho gaya ⬇'); }
+function exportOne(id){ var a = state.accounts.find(function(x){ return x.id===id; }); if(!a) return; download('toing-account-' + a.mobile + '.json', loginJsonText(a)); toast('JSON export ho gaya ⬇'); }
 function exportAccounts(){ download('toing-accounts.json', JSON.stringify(state.accounts.map(function(a){ return {mobile:a.mobile, name:a.name, token:a.token, sid:a.sid, tid:a.tid, deviceId:a.deviceId, customerId:a.customerId}; }), null, 2)); toast('Saare accounts export ho gaye ⬇'); }
 function addAccountFromLogin(login){
   state.accounts.forEach(function(a){ a.active = false; });
   var a = {id: 'a' + Date.now(), mobile: String(login.mobile), name: login.name || 'User',
     token: login.token || '', sid: login.sid || '', tid: login.tid || '',
-    deviceId: login.deviceId || '', customerId: String(login.customerId || ''), used: false, active: true};
+    deviceId: login.deviceId || '', customerId: String(login.customerId || ''), used: false, claimedRefer: false, active: true};
   var ex = state.accounts.find(function(x){ return x.mobile === a.mobile; });
-  if(ex){ Object.assign(ex, a); ex.id = ex.id; }
+  if(ex){ a.claimedRefer = !!ex.claimedRefer; a.used = !!ex.used; Object.assign(ex, a); ex.id = ex.id; }
   else state.accounts.push(a);
   saveState(); renderAccounts();
 }
 async function sendOtp(){
   var m = $('otpMobile').value.trim();
-  if(!/^[6-9]\d{9}$/.test(m)){ toast('Sahi 10-digit number daalein (6-9 se shuru)'); return; }
-  var btn = $('sendOtpBtn'); btn.disabled = true; btn.textContent = 'Bhej rahe hain…';
+  if(!/^[6-9]\d{9}$/.test(m)){ toast('Enter a valid 10-digit number'); return; }
+  var btn = $('sendOtpBtn'); btn.disabled = true; btn.textContent = 'Sending…';
   try{
     var r = await api('/api/otp_send', {method:'POST', body:{mobile:m}});
     if(r.data && r.data.ok){
       state.otpSession = {mobile: m, tid: r.data.tid, sid: r.data.sid, deviceId: r.data.deviceId};
       $('otpBox').style.display = 'block';
-      $('otpLbl').textContent = 'OTP daalein (SMS se aaya hua)';
+      $('otpLbl').textContent = 'Enter 6 digit OTP';
       $('otpMsg').textContent = '';
       $('otpVal').value = '';
       toast(r.data.message || 'OTP bhej diya gaya ✓');
     } else {
       toast('❌ ' + ((r.data && (r.data.error || r.data.message)) || ('Backend error (HTTP ' + r.status + ')')));
     }
-  }catch(e){ toast('❌ Backend se connect nahi ho paya — Tools me backend URL check karein'); }
-  btn.disabled = false; btn.textContent = 'OTP bhejein';
+  }catch(e){ toast('❌ Backend se connect nahi ho paya — Bulk → Backend URL check karein'); }
+  btn.disabled = false; btn.textContent = 'Send OTP';
 }
 async function verifyOtp(){
   var o = $('otpVal').value.trim();
   if(!state.otpSession){ toast('Pehle OTP bhejein'); return; }
-  if(o.length < 4){ toast('Sahi OTP daalein'); return; }
-  var btn = $('verifyOtpBtn'); btn.disabled = true; btn.textContent = 'Verify…';
+  if(!/^\d{6}$/.test(o)){ $('otpMsg').textContent = '❌ 6-digit numeric OTP daalein'; toast('Sahi 6-digit OTP daalein'); return; }
+  var btn = $('verifyOtpBtn'); btn.disabled = true; btn.textContent = 'Verifying…';
   try{
     var r = await api('/api/otp_verify', {method:'POST', body:{mobile: state.otpSession.mobile, otp: o, tid: state.otpSession.tid, sid: state.otpSession.sid, deviceId: state.otpSession.deviceId}});
     var d = r.data || {};
@@ -759,7 +832,7 @@ async function verifyOtp(){
       toast('Login ho gaya ✓ Account save ho gaya');
     } else if(d.round2){
       state.otpSession = {mobile: d.mobile, tid: d.tid, sid: d.sid, deviceId: d.deviceId};
-      $('otpLbl').textContent = 'Doosra OTP daalein (naya OTP bhej diya gaya hai)';
+      $('otpLbl').textContent = 'Enter 6 digit OTP (doosra OTP)';
       $('otpMsg').textContent = d.error || '';
       $('otpVal').value = '';
       toast('Naya OTP bhej diya gaya hai');
@@ -767,105 +840,213 @@ async function verifyOtp(){
       $('otpMsg').textContent = '❌ ' + (d.error || ('Verify fail (HTTP ' + r.status + ')'));
       toast('❌ ' + (d.error || 'OTP verify nahi hua'));
     }
-  }catch(e){ toast('❌ Backend se connect nahi ho paya — Tools me backend URL check karein'); }
+  }catch(e){ toast('❌ Backend se connect nahi ho paya — Bulk → Backend URL check karein'); }
   btn.disabled = false; btn.textContent = 'Verify & Login';
 }
 function loginJson(){
   var raw = $('jsonIn').value.trim(), msg = $('jsonMsg');
-  try{
-    var j = JSON.parse(raw);
-    var need = ['mobile','name','token','sid','tid','deviceId','customerId'];
-    var miss = need.filter(function(k){ return !(k in j) || j[k] === undefined || j[k] === ''; });
-    if(miss.length){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Incomplete JSON — missing fields: ' + miss.join(', '); return; }
-    if(String(j.customerId) === '0'){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Ye sirf registration session hai (customerId "0") — OTP se dobara verify karke full login JSON lein.'; return; }
-    addAccountFromLogin(j);
-    msg.style.color = 'var(--ok)'; msg.textContent = '✅ JSON accept ho gaya — account save ho gaya.';
-    toast('JSON login successful ✓');
-  }catch(e){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Invalid JSON hai — bot wala pura login JSON paste karein.'; }
+  var j = null;
+  try{ j = JSON.parse(raw); }catch(e){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Invalid JSON hai — Session JSON paste karein.'; return; }
+  if(!j || typeof j !== 'object'){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Invalid JSON hai.'; return; }
+  var need = ['mobile', 'token', 'tid', 'deviceId'];
+  var miss = need.filter(function(k){ return !(k in j) || j[k] === undefined || j[k] === ''; });
+  if(miss.length){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Incomplete JSON — missing fields: ' + miss.join(', '); return; }
+  var login = deriveLogin(j);
+  if(!login.customerId){ msg.style.color = 'var(--red)'; msg.textContent = '❌ Ye sirf registration session hai (customerId "0") — OTP se dobara verify karke full login JSON lein.'; return; }
+  if(!/^[6-9]\d{9}$/.test(login.mobile)){ msg.style.color = 'var(--red)'; msg.textContent = '❌ JSON me mobile number sahi nahi hai.'; return; }
+  addAccountFromLogin(login);
+  msg.style.color = 'var(--ok)'; msg.textContent = '✅ JSON accept ho gaya — account save ho gaya.';
+  toast('JSON login successful ✓');
 }
 
 /* ================= Addresses ================= */
 function renderAddresses(){
+  var swJ = $('swJitter'); if(swJ) swJ.setAttribute('aria-checked', state.jitter ? 'true' : 'false');
+  var swR = $('swReceiver'); if(swR) swR.setAttribute('aria-checked', state.receiverDiff ? 'true' : 'false');
   $('addrList').innerHTML = state.addresses.length ? state.addresses.map(function(a){
-    return '<div class="card row"><div class="pin">📍</div><div class="grow"><b>' + esc(a.label) + '</b> ' + (a.sel?'<span class="tag">SELECTED</span>':'') + '<div class="muted">' + esc(a.text) + (a.city ? ', ' + esc(a.city) : '') + '</div><div class="receiver-line">👤 ' + (a.receiverName ? '<b>' + esc(a.receiverName) + '</b> • ' + esc(a.receiverMobile||'') : '<span style="color:var(--red)">Receiver details nahi hain — Edit karke bhar dein</span>') + '</div>' + (a.lat ? '<div class="muted">📍 ' + a.lat + ', ' + a.lng + '</div>' : '<div class="muted">Location set nahi hai</div>') + '</div>'
+    return '<div class="card row"><div class="pin">📍</div><div class="grow"><b>' + esc(a.label) + '</b> ' + (a.sel?'<span class="tag">SELECTED</span>':'') + '<div class="muted">' + esc(a.text) + (a.city ? ', ' + esc(a.city) : '') + '</div><div class="receiver-line">👤 ' + (a.receiverName ? '<b>' + esc(a.receiverName) + '</b> • ' + esc(a.receiverMobile||'') : '<span style="color:var(--red)">Receiver details nahi hain — Edit karke bhar dein</span>') + '</div>' + (a.lat ? '<div class="muted">📍 ' + a.lat + ', ' + a.lng + '</div>' : '<div class="muted">Location set nahi hai</div>') + (a.note ? '<div class="muted">📝 ' + esc(a.note) + '</div>' : '') + '</div>'
     + (a.sel?'':'<button class="mini btn-green" onclick="selAddress(\'' + a.id + '\')">Select</button>')
-    + '<button class="mini btn-ghost" onclick="editAddr(\'' + a.id + '\')">Edit</button>'
+    + '<button class="mini btn-ghost" onclick="openManualSheet(\'' + a.id + '\')">Edit</button>'
     + '<button class="mini btn-danger" onclick="delAddr(\'' + a.id + '\')">✕</button></div>';
-  }).join('') : '<div class="card muted">Koi address save nahi hai — neeche se add karein.</div>';
+  }).join('') : '<div class="card muted">Koi address save nahi hai — upar se add karein.</div>';
+}
+function selAddress(id){
+  state.addresses.forEach(function(a){ a.sel = (a.id===id); });
   var A = selAddr();
-  if(A){ $('delTitle').textContent = 'Delivering to ' + A.label; $('delAddr').textContent = A.text + (A.city ? ', ' + A.city : '') + (A.receiverName ? ' • ' + A.receiverName + ' ' + (A.receiverMobile||'') : ''); }
-  else { $('delTitle').textContent = 'Address select karein'; $('delAddr').textContent = '—'; }
+  if(A && A.lat) setLocation(A);
+  saveState(); renderAll();
+  toast('Delivery address updated ✓');
 }
-function selAddress(id){ state.addresses.forEach(function(a){ a.sel = (a.id===id); }); saveState(); renderAll(); toast('Delivery address updated ✓'); }
-function delAddr(id){ state.addresses = state.addresses.filter(function(x){ return x.id!==id; }); if(state.addresses.length && !state.addresses.some(function(a){ return a.sel; })) state.addresses[0].sel = true; saveState(); renderAll(); }
+function delAddr(id){
+  state.addresses = state.addresses.filter(function(x){ return x.id!==id; });
+  if(state.addresses.length && !state.addresses.some(function(a){ return a.sel; })) state.addresses[0].sel = true;
+  var A = selAddr();
+  if(A && A.lat) setLocation(A); else { state.locChosen = false; state.lat = null; state.lng = null; state.locName = ''; }
+  saveState(); renderAll();
+}
 function validRecvMobile(m){ return /^[6-9]\d{9}$/.test(m); }
-function clearAddrForm(){ $('adText').value=''; $('adCity').value=''; $('adLat').value=''; $('adLng').value=''; $('adRecvName').value=''; $('adRecvMobile').value=''; }
-function addAddress(){
-  var t = $('adText').value.trim();
-  if(!t){ toast('Poora address likhein'); return; }
-  var rn = $('adRecvName').value.trim();
-  var rm = $('adRecvMobile').value.trim();
-  if(!rn){ toast('Receiver ka naam likhein — delivery partner ko chahiye'); return; }
-  if(!validRecvMobile(rm)){ toast('Receiver ka sahi 10-digit mobile likhein (6-9 se shuru)'); return; }
-  var lat = parseFloat($('adLat').value), lng = parseFloat($('adLng').value);
-  if(state.editingAddrId){
-    var a = state.addresses.find(function(x){ return x.id === state.editingAddrId; });
-    if(a){ a.label = $('adLabel').value; a.text = t; a.city = $('adCity').value.trim(); a.receiverName = rn; a.receiverMobile = rm; a.lat = isFinite(lat)?lat:null; a.lng = isFinite(lng)?lng:null; }
-    state.editingAddrId = null; $('adSaveBtn').textContent = 'Address save karein';
-    clearAddrForm(); saveState(); renderAll(); toast('Address update ho gaya ✓'); return;
+function toggleSwitch(which){
+  if(which === 'jitter'){ state.jitter = !state.jitter; saveLS('toing_jitter', state.jitter); }
+  else { state.receiverDiff = !state.receiverDiff; saveLS('toing_receiver_diff', state.receiverDiff); }
+  renderAddresses();
+  toast(which === 'jitter' ? ('Jitter ' + (state.jitter ? 'on' : 'off')) : ('Receiver ' + (state.receiverDiff ? 'on' : 'off')));
+}
+/* --- Location picker (Search tab) --- */
+function showLocPicker(){
+  state.locChosen = false;
+  renderSearchView();
+}
+function setLocation(a){
+  state.lat = parseFloat(a.lat); state.lng = parseFloat(a.lng);
+  state.locName = a.label + ' — ' + (a.city || a.text);
+  state.locChosen = true;
+  var ln = $('locName'); if(ln) ln.textContent = state.locName;
+  var lc = $('locCoords'); if(lc) lc.textContent = state.lat.toFixed(4) + ', ' + state.lng.toFixed(4);
+}
+function renderSearchView(){
+  var picker = $('locPicker'), main = $('searchMain');
+  if(!state.locChosen){
+    if(main) main.style.display = 'none';
+    if(picker){
+      picker.innerHTML = '<div class="card" style="margin-top:14px"><b style="font-size:16px">DELIVER TO</b><div class="muted" style="margin:6px 0 12px">Select your location<br><span style="font-size:12.5px">Tap to choose where to deliver</span></div>'
+      + (state.addresses.length ? state.addresses.map(function(a){
+          return '<div class="row" style="padding:10px 0;border-top:1.5px dashed var(--line);cursor:pointer" onclick="pickLocation(\'' + a.id + '\')"><span class="pin">📍</span><div class="grow"><b>' + esc(a.label) + '</b><div class="muted">' + esc(a.text) + (a.city ? ', ' + esc(a.city) : '') + '</div></div><span style="font-size:20px;color:var(--muted)">›</span></div>';
+        }).join('') : '<div class="muted">Koi saved address nahi hai.</div>')
+      + '<div class="row" style="margin-top:12px"><button class="btn btn-ghost grow" onclick="useCurrentLocation(true)">📍 Use Current Location</button><button class="btn btn-green grow" onclick="go(\'address\')">+ Add Address</button></div></div>';
+    }
+    return;
   }
-  state.addresses.forEach(function(x){ x.sel = false; });
-  state.addresses.push({id:'ad'+Date.now(), label:$('adLabel').value, text:t, city:$('adCity').value.trim(), receiverName: rn, receiverMobile: rm, lat: isFinite(lat)?lat:null, lng: isFinite(lng)?lng:null, sel:true});
-  clearAddrForm();
-  saveState(); renderAll(); toast('Address save ho gaya ✓');
+  if(picker) picker.innerHTML = '';
+  if(main) main.style.display = '';
+  renderPopular(); renderRecent();
 }
-function editAddr(id){
-  var a = state.addresses.find(function(x){ return x.id===id; }); if(!a) return;
-  state.editingAddrId = id;
-  $('adLabel').value = a.label || 'Home'; $('adText').value = a.text || ''; $('adCity').value = a.city || '';
-  $('adRecvName').value = a.receiverName || ''; $('adRecvMobile').value = a.receiverMobile || '';
-  $('adLat').value = a.lat != null ? a.lat : ''; $('adLng').value = a.lng != null ? a.lng : '';
-  $('adSaveBtn').textContent = 'Update Address';
-  go('address');
-  toast('Address edit kar rahe hain — Save karne pe update hoga');
+function pickLocation(id){
+  var a = state.addresses.find(function(x){ return x.id===id; });
+  if(!a){ toast('Address nahi mila'); return; }
+  if(!a.lat){ toast('Is address me location (lat/lng) nahi hai — Edit karke location set karein'); return; }
+  state.addresses.forEach(function(x){ x.sel = (x.id===id); });
+  setLocation(a); saveState(); renderSearchView();
+  toast('Location set: ' + a.label + ' ✓');
 }
-async function importAddr(){
-  var l = $('impLink').value.trim();
+/* --- Add by link sheet --- */
+function openLinkSheet(){
+  openGenSheet('<b style="font-size:18px">Import Swiggy Link</b>'
+  + '<p class="muted">Paste Swiggy location share link:</p>'
+  + '<label class="fl">Swiggy share link</label><input type="text" id="lkLink" placeholder="https://swiggy.onelink.me/...">'
+  + '<label class="fl">Receiver Name *</label><input type="text" id="lkRecvName" placeholder="Receiver ka naam" maxlength="60">'
+  + '<label class="fl">Receiver Phone Number *</label><input type="tel" id="lkRecvMobile" placeholder="10-digit mobile" maxlength="10" inputmode="numeric">'
+  + '<div id="lkPreview" style="margin-top:12px"></div>'
+  + '<div class="row" style="margin-top:16px"><button class="btn btn-ghost" onclick="closeGenSheet()">Cancel</button><button class="btn btn-green grow" onclick="importLinkSheet()">Import &amp; Save Address</button></div>'
+  + '<p class="muted">Link ko server pe kholkar asli address + location nikala jata hai — location guess nahi ki jati.</p>');
+}
+async function importLinkSheet(){
+  var l = $('lkLink').value.trim();
+  var rn = $('lkRecvName').value.trim();
+  var rm = $('lkRecvMobile').value.trim();
   if(!l){ toast('Pehle link paste karein'); return; }
-  $('impMsg').textContent = 'Link resolve ho raha hai…';
+  if(!rn){ toast('Receiver ka naam likhein'); return; }
+  if(!validRecvMobile(rm)){ toast('Receiver ka sahi 10-digit mobile likhein'); return; }
+  var pv = $('lkPreview'); if(pv) pv.innerHTML = '<span class="spin"></span> Link resolve ho raha hai…';
   try{
     var r = await api('/api/geocode', {method:'POST', body:{op:'resolve', link:l}});
     var d = r.data || {};
-    if(d.ok && d.address){
-      var a = d.address;
-      $('adText').value = a.text || ''; $('adCity').value = a.city || '';
-      $('adLat').value = a.lat != null ? a.lat : ''; $('adLng').value = a.lng != null ? a.lng : '';
-      $('impMsg').textContent = '✅ Resolved: ' + a.text + (a.city ? ', ' + a.city : '') + ' — upar receiver details bhar kar Save karein.';
-      toast('Link se asli address mil gaya ✓');
+    if(d.ok){
+      var lat = d.lat, lng = d.lng, text = d.text || '', city = d.city || '';
+      if(pv) pv.innerHTML = '<div class="okbox">✅ Resolved: ' + esc(text) + (city ? ', ' + esc(city) : '') + '</div>';
+      state.addresses.forEach(function(x){ x.sel = false; });
+      state.addresses.push({id:'ad'+Date.now(), label:'Home', text:text, city:city, receiverName:rn, receiverMobile:rm, lat:lat, lng:lng, sel:true, note:''});
+      saveState(); renderAll(); closeGenSheet();
+      toast('Address import ho gaya ✓');
     } else {
-      $('impMsg').textContent = '❌ ' + (d.error || 'Link se address nahi mila — link sahi hai ya nahi check karein.');
+      if(pv) pv.innerHTML = '<div class="alert">❌ ' + esc(d.error || 'Link se address nahi mila') + '</div>';
     }
-  }catch(e){ $('impMsg').textContent = '❌ Backend se connect nahi ho paya.'; }
+  }catch(e){ if(pv) pv.innerHTML = '<div class="alert">❌ Backend se connect nahi ho paya.</div>'; }
+}
+/* --- Add manually on map sheet --- */
+function openManualSheet(editId){
+  var a = editId ? state.addresses.find(function(x){ return x.id===editId; }) : null;
+  state.editingAddrId = editId || null;
+  var flat = '', area = '', landmark = '', city = '', rn = '', rm = '', note = '', lat = '', lng = '', tag = 'Home';
+  if(a){
+    var parts = String(a.text || '').split(',');
+    flat = parts[0] ? parts[0].trim() : '';
+    area = parts.slice(1).join(',').trim();
+    landmark = ''; city = a.city || ''; rn = a.receiverName || ''; rm = a.receiverMobile || ''; note = a.note || '';
+    lat = a.lat != null ? a.lat : ''; lng = a.lng != null ? a.lng : ''; tag = a.label || 'Home';
+  }
+  openGenSheet('<b style="font-size:18px">' + (a ? 'Edit Delivery Address' : 'Add Delivery Address') + '</b>'
+  + '<label class="fl">Search area, building or street...</label><input type="text" id="mfSearch" placeholder="Search area, building or street..." oninput="manualSearchFill(this.value)">'
+  + '<div class="map-ph" style="margin-top:12px">📍 Map pin<br>Drag map pin to adjust exact position<br><span style="font-size:12px">(Map preview is build me available nahi hai — pin ki jagah Current Location use karein)</span></div>'
+  + '<div class="row" style="margin-top:10px"><button class="btn btn-ghost grow" onclick="useCurrentLocation(false)">📍 Use Current Location</button></div>'
+  + '<div class="filter-row"><button class="chip' + (tag==='Home'?' on':'') + '" data-tag="Home" onclick="setManualTag(this)">Home</button><button class="chip' + (tag==='Work'?' on':'') + '" data-tag="Work" onclick="setManualTag(this)">Work</button><button class="chip' + (tag==='Other'?' on':'') + '" data-tag="Other" onclick="setManualTag(this)">Other</button></div>'
+  + '<label class="fl">Flat / House / Floor / Building No. *</label><input type="text" id="mfFlat" placeholder="Jaise: 172/240" value="' + esc(flat) + '">'
+  + '<label class="fl">Area / Street / Colony / Apartment *</label><input type="text" id="mfArea" placeholder="Jaise: Sanganer, Sector 17, Pratap Nagar" value="' + esc(area) + '">'
+  + '<label class="fl">Landmark (Optional)</label><input type="text" id="mfLandmark" placeholder="Jaise: Near Haldighati Gate" value="' + esc(landmark) + '">'
+  + '<label class="fl">City</label><input type="text" id="mfCity" placeholder="Jaise: Jaipur" value="' + esc(city) + '">'
+  + '<div class="row"><div class="grow"><label class="fl">Latitude</label><input type="text" id="mfLat" placeholder="26.8027" inputmode="decimal" value="' + esc(lat) + '"></div><div class="grow"><label class="fl">Longitude</label><input type="text" id="mfLng" placeholder="75.8097" inputmode="decimal" value="' + esc(lng) + '"></div></div>'
+  + '<label class="fl">Receiver Name *</label><input type="text" id="mfRecvName" placeholder="Receiver ka naam" maxlength="60" value="' + esc(rn) + '">'
+  + '<label class="fl">Receiver Phone Number *</label><input type="tel" id="mfRecvMobile" placeholder="10-digit mobile" maxlength="10" inputmode="numeric" value="' + esc(rm) + '">'
+  + '<label class="fl">Delivery notes for rider</label><textarea id="mfNote" rows="2" placeholder="Jaise: Gate pe call karein">' + esc(note) + '</textarea>'
+  + '<div class="row" style="margin-top:16px"><button class="btn btn-ghost" onclick="closeGenSheet()">Cancel</button><button class="btn btn-green grow" onclick="saveManualAddress()">Save Address &amp; Continue</button></div>');
+}
+function setManualTag(btn){
+  document.querySelectorAll('#genSheet [data-tag]').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+}
+function manualSearchFill(v){
+  var a = $('mfArea'); if(a && v && !a.value) a.value = v;
+}
+function saveManualAddress(){
+  var flat = $('mfFlat').value.trim();
+  var area = $('mfArea').value.trim();
+  var landmark = $('mfLandmark').value.trim();
+  var city = $('mfCity').value.trim();
+  var rn = $('mfRecvName').value.trim();
+  var rm = $('mfRecvMobile').value.trim();
+  var note = $('mfNote').value.trim();
+  var lat = parseFloat($('mfLat').value), lng = parseFloat($('mfLng').value);
+  var tagBtn = document.querySelector('#genSheet [data-tag].on');
+  var tag = tagBtn ? tagBtn.getAttribute('data-tag') : 'Home';
+  if(!flat){ toast('Flat / House / Building No. likhein'); return; }
+  if(!area){ toast('Area / Street likhein'); return; }
+  if(!rn){ toast('Receiver ka naam likhein'); return; }
+  if(!validRecvMobile(rm)){ toast('Receiver ka sahi 10-digit mobile likhein'); return; }
+  var text = flat + ', ' + area + (landmark ? ', ' + landmark : '');
+  if(state.editingAddrId){
+    var a = state.addresses.find(function(x){ return x.id === state.editingAddrId; });
+    if(a){ a.label = tag; a.text = text; a.city = city; a.receiverName = rn; a.receiverMobile = rm; a.note = note; if(isFinite(lat)) a.lat = lat; if(isFinite(lng)) a.lng = lng; }
+    state.editingAddrId = null;
+  } else {
+    state.addresses.forEach(function(x){ x.sel = false; });
+    state.addresses.push({id:'ad'+Date.now(), label:tag, text:text, city:city, receiverName:rn, receiverMobile:rm, lat:isFinite(lat)?lat:null, lng:isFinite(lng)?lng:null, sel:true, note:note});
+  }
+  var A = selAddr();
+  if(A && A.lat) setLocation(A);
+  saveState(); renderAll(); closeGenSheet();
+  toast('Address save ho gaya ✓');
 }
 function useCurrentLocation(fromSearch){
   if(!navigator.geolocation){ toast('Is browser me location nahi milti'); return; }
   toast('Location le rahe hain…');
   navigator.geolocation.getCurrentPosition(async function(pos){
     state.lat = pos.coords.latitude; state.lng = pos.coords.longitude; state.locName = 'Current Location';
-    $('locName').textContent = 'Current Location';
-    $('locCoords').textContent = state.lat.toFixed(4) + ', ' + state.lng.toFixed(4);
+    state.locChosen = true;
+    var ln = $('locName'); if(ln) ln.textContent = 'Current Location';
+    var lc = $('locCoords'); if(lc) lc.textContent = state.lat.toFixed(4) + ', ' + state.lng.toFixed(4);
     if(!fromSearch){
-      $('adLat').value = state.lat.toFixed(6); $('adLng').value = state.lng.toFixed(6);
+      var la = $('mfLat'); if(la) la.value = state.lat.toFixed(6);
+      var lo = $('mfLng'); if(lo) lo.value = state.lng.toFixed(6);
       try{
         var r = await api('/api/geocode', {method:'POST', body:{op:'reverse', lat: state.lat, lng: state.lng}});
         var d = r.data || {};
-        if(d.ok && d.address){
-          $('adText').value = d.address.text || ''; $('adCity').value = d.address.city || '';
-          toast('Location mil gayi: ' + (d.address.text || '') + ' — receiver details bhar kar save karein');
-        } else { toast('Location mil gayi — ab address text likhkar save karein'); }
-      }catch(e){ toast('Location mil gayi — ab address text likhkar save karein'); }
+        if(d.ok){
+          var mfA = $('mfArea'); if(mfA && !mfA.value) mfA.value = d.text || '';
+          var mfC = $('mfCity'); if(mfC && !mfC.value) mfC.value = d.city || '';
+          toast('Location mil gayi — details bhar kar save karein');
+        } else { toast('Location mil gayi — ab details bhar kar save karein'); }
+      }catch(e){ toast('Location mil gayi — ab details bhar kar save karein'); }
     } else {
-      loadRestaurants();
+      renderSearchView();
       toast('Location update ho gayi ✓');
     }
   }, function(){ toast('Location nahi mili — permission dein ya lat/lng khud daalein'); }, {timeout: 10000});
@@ -886,6 +1067,11 @@ function vegBadge(d){
   return '<span class="veg" style="opacity:.25"></span>';
 }
 async function loadRestaurants(){
+  if(state.lat == null || state.lng == null){
+    $('searchMeta').textContent = 'Pehle location select karein.';
+    $('restList').innerHTML = '';
+    return;
+  }
   $('searchMeta').innerHTML = '<span class="spin"></span> Restaurants load ho rahe hain…';
   $('restList').innerHTML = skeletonHtml(4);
   try{
@@ -893,14 +1079,14 @@ async function loadRestaurants(){
     if(r.data && r.data.ok){
       state.restaurants = r.data.restaurants || [];
       $('searchMeta').textContent = state.restaurants.length + ' restaurants — ' + state.locName + ' (' + state.lat.toFixed(4) + ', ' + state.lng.toFixed(4) + ')';
-      renderSearch(); renderHome();
+      renderSearch();
     } else {
       $('searchMeta').textContent = '';
       $('restList').innerHTML = '<div class="alert">❌ Restaurants nahi mile: ' + esc((r.data && (r.data.message || r.data.error)) || ('HTTP ' + r.status)) + '</div><div style="margin-top:10px"><button class="btn btn-green" onclick="loadRestaurants()">↻ Retry karein</button></div>';
     }
   }catch(e){
     $('searchMeta').textContent = '';
-    $('restList').innerHTML = '<div class="alert">❌ Backend se connect nahi ho paya — Tools me backend URL check karein.</div><div style="margin-top:10px"><button class="btn btn-green" onclick="loadRestaurants()">↻ Retry karein</button></div>';
+    $('restList').innerHTML = '<div class="alert">❌ Backend se connect nahi ho paya — Bulk → Backend URL check karein.</div><div style="margin-top:10px"><button class="btn btn-green" onclick="loadRestaurants()">↻ Retry karein</button></div>';
   }
 }
 function setSearchTab(t){
@@ -918,10 +1104,15 @@ function toggleVeg(){
 var onSearchInput = debounce(function(){
   var q = $('q').value.trim();
   $('suggestList').style.display = 'none';
-  if(!q){ loadRestaurants(); return; }
+  if(!q){ renderSearch(); return; }
   runSearch(q);
 }, 450);
 async function runSearch(q){
+  if(state.lat == null || state.lng == null || !state.locChosen){
+    toast('Pehle location select karein');
+    showLocPicker();
+    return;
+  }
   saveRecent(q);
   $('searchMeta').innerHTML = '<span class="spin"></span> "' + esc(q) + '" search ho raha hai…';
   $('restList').innerHTML = skeletonHtml(3);
@@ -971,13 +1162,6 @@ function applyRestFilters(rests){
   if(state.sort === 'costHigh') out.sort(function(a,b){ return (b.costForTwo||0)-(a.costForTwo||0); });
   return out;
 }
-function renderCuisineChips(){
-  var el = $('cuisineChips'); if(!el) return;
-  var seen = {}, chips = [];
-  (state.restaurants||[]).forEach(function(R){ (R.cuisines||[]).forEach(function(c){ if(c && !seen[c]){ seen[c]=1; chips.push(c); } }); });
-  el.innerHTML = chips.slice(0,8).map(function(c){ return '<button class="chip" onclick="pickCuisine(\'' + esc(c).replace(/'/g, "\\'") + '\')">' + esc(c) + '</button>'; }).join('');
-}
-function pickCuisine(c){ $('q').value = c; setSearchTab('restaurant'); runSearch(c); }
 function setAddon(dishId, choiceId, name, price, on){
   if(!state.addonSel[dishId]) state.addonSel[dishId] = {};
   if(on) state.addonSel[dishId][choiceId] = {name:name, price:price};
@@ -1036,14 +1220,21 @@ function chgDish(dishId, d){
 }
 function clearCart(){ state.cart = {restId: null, restName: '', items: {}}; saveState(); renderAll(); toast('Cart clear ho gaya'); }
 function renderSearch(){
-  var q = ($('q').value || '').trim();
-  renderHomeSections(!q);
+  if(!state.locChosen){ renderSearchView(); return; }
+  var qEl = $('q');
+  var q = qEl ? (qEl.value || '').trim() : '';
+  if(!q || !state.searchResults || !state.searchResults.dishes){
+    $('restList').innerHTML = '<div class="card muted">Restaurant ya dish search karein — upar Popular Restaurants me se bhi chun sakte hain.</div>';
+    return;
+  }
   var html = '';
   if(q && state.searchResults && state.searchResults.dishes){
     var dishes = state.searchResults.dishes.filter(function(d){ return !state.vegOnly || d.isVeg === true; });
     var rests = state.searchResults.restaurants || [];
     if(state.searchTab === 'restaurant' && rests.length){
       html = applyRestFilters(rests).map(function(R){ return restCard(R); }).join('');
+    } else if(state.searchTab === 'restaurant' && !rests.length){
+      html = '<div class="card muted">Is search ke liye koi restaurant nahi mila.</div>';
     } else {
       html = dishes.length ? '<div class="card">' + dishes.map(function(d){ return dishCard(d); }).join('') + '</div>'
         : '<div class="card muted">Is search ke liye koi dish nahi mili — doosra search try karein.</div>';
@@ -1051,10 +1242,7 @@ function renderSearch(){
     $('restList').innerHTML = html;
     return;
   }
-  var rests = applyRestFilters((state.restaurants || []).filter(function(R){ return !q || R.name.toLowerCase().indexOf(q.toLowerCase()) > -1 || (R.cuisines||[]).join(' ').toLowerCase().indexOf(q.toLowerCase()) > -1; }));
-  if(state.favOnly) rests = rests.filter(function(R){ return isFav('rest', R.id); });
-  $('restList').innerHTML = rests.length ? rests.map(function(R){ return restCard(R); }).join('') : '<div class="card empty"><b>Is location pe koi restaurant nahi mila.</b><p class="muted">Location ya search badal kar dobara try karein.</p><button class="btn btn-green" onclick="loadRestaurants()">↻ Retry karein</button></div>';
-  renderHome();
+  $('restList').innerHTML = '';
 }
 function restCard(R){
   return '<div class="card rest-card" style="cursor:pointer" onclick="openMenu(\'' + R.id + '\')">' + restHeroImg(R) + '<div class="rc-body"><div class="row"><div class="grow"><b style="font-size:17px">' + esc(R.name) + '</b>' + (R.isOpen === false ? ' <span class="tag" style="background:var(--red-bg);color:var(--red)">Band hai</span>' : ' <span class="tag" style="background:var(--ok-bg);color:var(--ok)">Open</span>') + (R.veg === true ? ' <span class="tag">🥬 Pure Veg</span>' : '') + '<div class="muted">' + esc(R.areaName || R.locality || '') + ' • ' + esc((R.cuisines||[]).slice(0,3).join(', ')) + '</div><div class="muted">⏱ ' + esc(R.slaString || '') + (R.distanceKm ? ' • ' + R.distanceKm + ' km' : '') + (R.costForTwo ? ' • ' + money(R.costForTwo) + ' for two' : '') + '</div>' + (R.discountHeader ? '<div style="color:var(--sky-dark);font-weight:700;font-size:13px">🏷 ' + esc(R.discountHeader) + ' ' + esc(R.discountSubHeader||'') + '</div>' : '') + '</div><div style="text-align:right;flex:none"><span class="tag" style="background:var(--ok);color:#fff">★ ' + esc(R.avgRatingString || R.avgRating || '—') + '</span><br><button class="fav-btn' + (isFav('rest', R.id) ? ' on' : '') + '" onclick="toggleFav(\'rest\',\'' + R.id + '\',event)">' + (isFav('rest', R.id) ? '❤️' : '🤍') + '</button></div></div></div></div>';
@@ -1065,6 +1253,7 @@ async function openMenu(restId){
   var R = (state.restaurants || []).find(function(x){ return String(x.id) === String(restId); })
     || ((state.searchResults && state.searchResults.restaurants) || []).find(function(x){ return String(x.id) === String(restId); });
   if(!R){ toast('Restaurant ka data nahi mila'); return; }
+  if(state.lat == null){ toast('Pehle location select karein'); return; }
   state.menuRest = R; state.menuItems = [];
   state.menuCat = 'All'; state.menuQuery = ''; state.menuCats = [];
   go('menu');
@@ -1077,7 +1266,6 @@ async function openMenu(restId){
       renderMenu('Toing menu se ' + state.menuItems.length + ' items');
       return;
     }
-    /* Browser context: swiggy.com warm-up ke baad menu/pl seedha phone ke browser se */
     var bm = await fetchBrowserMenu(restId, R.name);
     if(bm && bm.length){
       state.menuItems = bm.map(function(it){ it.restaurant = {id: String(R.id), name: R.name, areaName: R.areaName}; return it; });
@@ -1085,8 +1273,6 @@ async function openMenu(restId){
       renderMenu('Toing full menu se ' + state.menuItems.length + ' items (phone browser se live)');
       return;
     }
-    /* menu/pl server-side block hai — /api/menu_search: naam + cuisines se
-       Toing dish search, sirf is restaurant ke asli dishes */
     var ms = await api('/api/menu_search?restaurantId=' + encodeURIComponent(restId) + '&lat=' + state.lat + '&lng=' + state.lng + '&name=' + encodeURIComponent(R.name) + '&cuisines=' + encodeURIComponent((R.cuisines||[]).join(',')));
     var dishes = (ms.data && ms.data.ok && ms.data.dishes) || [];
     if(dishes.length){
@@ -1095,18 +1281,12 @@ async function openMenu(restId){
       renderMenu('Toing dish search se ' + dishes.length + ' dishes (menu endpoint Toing ki taraf se block hai, isliye search results use ho rahe hain)');
       return;
     }
-    /* Kahin se bhi dishes nahi mile — doosre restaurant ke dishes dikhana
-       galat hota, isliye sach batate hain */
     state.menuItems = []; state.menuCats = [];
     $('menuBox').innerHTML = '<div class="card"><div class="row">' + restImg(R) + '<div class="grow"><b style="font-size:18px">' + esc(R.name) + '</b><div class="muted">' + esc(R.areaName || '') + ' • ' + esc(R.slaString || '') + '</div></div><span class="tag">★ ' + esc(R.avgRatingString || '—') + '</span></div><div class="alert" style="margin-top:14px">Is restaurant ka menu Toing se load nahi ho raha — Search tab se dish search karke add karein.</div><div style="margin-top:12px"><button class="btn" onclick="go(\'search\')">🔍 Search tab kholein</button></div></div>';
   }catch(e){
     $('menuBox').innerHTML = '<div class="alert">❌ Menu load nahi hua — backend se connect nahi ho paya.</div>';
   }
 }
-/* Toing ka security check sirf asli browser me pass hota hai: menu/pl fetch
-   karne se pehle swiggy.com ko hidden iframe me kholte hain taaki clearance
-   cookies set ho jayein, phir fetch karte hain. Bina warm-up ke har fetch
-   202 challenge pe fail hota hai. Ek session me ek baar warm-up kaafi hai. */
 async function warmUpSwiggy(restId, restName){
   if(state.warmUpReady) return;
   var urls = ['https://www.swiggy.com/'];
@@ -1128,7 +1308,7 @@ async function warmUpSwiggy(restId, restName){
         document.body.appendChild(f);
         setTimeout(function(){ try{ f.remove(); }catch(e){} finish(); }, 9000);
       });
-    }catch(e){ /* agla URL try karein */ }
+    }catch(e){}
   }
   state.warmUpReady = true;
 }
@@ -1143,7 +1323,7 @@ async function fetchBrowserMenu(restId, restName){
       var data = await resp.json();
       var items = parseBrowserMenu(data);
       if(items.length) return items;
-    }catch(e){ /* agla mode try karein */ }
+    }catch(e){}
   }
   return [];
 }
@@ -1214,16 +1394,36 @@ function renderMenu(note){
   + (items.length ? groupHtml : '<div class="card muted">Koi dish nahi mili.</div>')
   + '</div>';
 }
+function openDish(dishId){
+  var d = findDish(dishId); if(!d){ toast('Dish ka data nahi mila'); return; }
+  haptic('light');
+  var qty = (state.cart.items[d.id] || {}).qty || 0;
+  var img = d.imageId ? '<img class="dish-hero" loading="lazy" src="https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_400/' + esc(d.imageId) + '" alt="">' : '<div class="dish-hero" style="background:var(--sky-soft);display:grid;place-items:center;font-size:48px">🍽️</div>';
+  $('dishSheetBody').innerHTML = img + '<div class="row" style="margin-top:12px">' + vegBadge(d) + '<b style="font-size:18px" class="grow">' + esc(d.name) + '</b><button class="fav-btn' + (isFav('dish', d.id) ? ' on' : '') + '" onclick="toggleFav(\'dish\',\'' + d.id + '\');openDish(\'' + d.id + '\')">' + (isFav('dish', d.id) ? '❤️' : '🤍') + '</button></div>'
+    + '<div class="muted">' + esc(d.category || '') + (d.restaurant ? ' • ' + esc(d.restaurant.name) : '') + '</div><p class="muted">' + esc(d.description || 'Is dish ka description Toing se nahi mila.') + '</p><b style="font-size:18px">' + money(d.price) + '</b>'
+    + (d.addons && d.addons.length ? '<div class="muted" style="margin-top:8px">Addons — neeche se select karein, phir ADD dabayein (addon price bill me jud jayega):</div>' + d.addons.map(function(g){ return '<div class="muted" style="margin-top:6px"><b>' + esc(g.groupName || 'Addons') + '</b><br>' + g.choices.map(function(ch){ var sel = (state.addonSel[d.id] || {})[ch.id]; return '<label style="display:inline-block;margin:2px 6px 2px 0"><input type="checkbox" style="min-height:0;width:auto" ' + (sel ? 'checked' : '') + ' onchange="event.stopPropagation();setAddon(\'' + d.id + '\',\'' + ch.id + '\',\'' + esc(ch.name).replace(/'/g, "\\'") + '\',' + ch.price + ',this.checked)"> ' + esc(ch.name) + ' +' + money(ch.price) + '</label>'; }).join(''); }).join('') : '')
+    + '<div class="row" style="margin-top:16px">' + (qty === 0 ? '<button class="btn btn-green grow" onclick="chgDish(\'' + d.id + '\',1);closeDishSheet()">Add to Cart — ' + money(d.price) + '</button>' : stepperHtml(d.id, qty) + '<button class="btn btn-green grow" onclick="closeDishSheet();go(\'cart\')">Cart dekhein →</button>') + '</div>'
+    + '<button class="btn btn-ghost grow" style="width:100%;margin-top:10px" onclick="closeDishSheet()">Close</button>';
+  $('dishSheetBg').classList.add('open'); $('dishSheet').classList.add('open');
+}
+function closeDishSheet(){ var b = $('dishSheetBg'); if(b) b.classList.remove('open'); var s = $('dishSheet'); if(s) s.classList.remove('open'); renderSearch(); }
 
 /* ================= Cart & Bill ================= */
 function renderCart(){
   var n = cartCount(), b = bill();
   $('cartMeta').textContent = n ? n + ' items • ' + money(b.total) : '';
   $('cartCount').textContent = n ? '(' + n + ')' : '';
+  var cab = $('cartAddrBox');
+  if(cab){
+    cab.innerHTML = state.addresses.length ? state.addresses.map(function(a){
+      return '<div class="row" style="padding:10px 0;border-top:1.5px dashed var(--line);cursor:pointer" onclick="selAddress(\'' + a.id + '\')"><span class="wiz-sel' + (a.sel ? ' on' : '') + '">' + (a.sel ? '✓' : '') + '</span><div class="grow"><b>' + esc(a.label) + '</b><div class="muted">' + esc(a.text) + (a.city ? ', ' + esc(a.city) : '') + '</div></div></div>';
+    }).join('') + '<div class="row" style="margin-top:10px"><button class="btn btn-ghost grow" onclick="go(\'address\')">+ Add Address</button></div>'
+    : '<div class="muted">Koi saved address nahi hai — Address tab se add karein.</div>';
+  }
   if(!state.cart.restId || n === 0){
     $('cartBox').innerHTML = '<div class="card muted">Cart khaali hai — Search tab se kuch tasty add karein 🍽️</div>';
   } else {
-    $('cartBox').innerHTML = '<div class="card"><div class="row"><div class="rest-img" style="background:var(--grad)">🍽️</div><div class="grow"><b style="font-size:16px">' + esc(state.cart.restName || 'Restaurant') + '</b><div class="muted">Cart — ek hi restaurant</div></div><button class="btn-danger mini" onclick="clearCart()">🗑</button></div>'
+    $('cartBox').innerHTML = '<div class="card"><div class="row"><div class="rest-img" style="background:var(--grad)">🍽️</div><div class="grow"><b style="font-size:16px">' + esc(state.cart.restName || 'Restaurant') + '</b><div class="muted">Cart — ek hi restaurant</div></div><button class="btn-danger mini" onclick="clearCart()">Clear cart</button></div>'
     + Object.keys(state.cart.items).map(function(k){
         var it = state.cart.items[k];
         return '<hr class="dash"><div class="row"><span class="veg" style="' + (it.isVeg === false ? 'border-color:#a33' : '') + '"></span><div class="grow"><b>' + esc(it.name) + '</b><div class="muted">' + money(it.price) + ' each' + (it.addons ? ' • ' + esc(it.addons) : '') + '</div></div>' + stepperHtml(it.id, it.qty) + '<b style="min-width:52px;text-align:right">' + money(it.price * it.qty) + '</b></div>';
@@ -1235,7 +1435,7 @@ function renderCart(){
     : (state.prepared && state.prepared.serviceable === 'unknown' && state.prepared.serviceableNote ? '<div class="warnbox">⚠️ ' + esc(state.prepared.serviceableNote) + '</div>' : '');
   if(n === 0){ $('couponBox').innerHTML = ''; }
   else if(state.coupon){ $('couponBox').innerHTML = '<div class="okbox row"><span style="font-size:22px">🥂</span><div class="grow"><b>Coupon \'' + state.coupon + '\' applied</b><div style="color:var(--ok);font-weight:700">' + (b.couponOff ? money(b.couponOff) + ' off' : esc(b.couponMsg)) + '</div></div><button style="font-weight:800;color:var(--sky3)" onclick="removeCoupon()">Change</button></div>'; }
-  else { $('couponBox').innerHTML = '<div class="card row"><span style="font-size:22px">🎟️</span><input type="text" id="cpnIn" placeholder="Coupon code — BHIMNEW try karein" class="grow" style="border:none"><button class="btn btn-ghost" onclick="applyCoupon(document.getElementById(\'cpnIn\').value)">Apply</button></div>'; }
+  else { $('couponBox').innerHTML = '<div class="card row"><span style="font-size:22px">🎟️</span><input type="text" id="cpnIn" placeholder="Coupon code — BHIMNEW try karein" class="grow" style="border:none"><button class="btn btn-ghost" onclick="applyCoupon(document.getElementById(\'cpnIn\').value)">Apply coupon</button></div>'; }
   if(n === 0 || mism){ $('billBox').innerHTML = ''; }
   else {
     var eff = (state.prepared && state.prepared.bill) ? state.prepared.bill : b;
@@ -1256,6 +1456,8 @@ function renderCart(){
   }
   var dn = $('delNote');
   if(dn && !dn.dataset.init){ dn.value = loadLS('toing_del_note', ''); dn.dataset.init = '1'; dn.addEventListener('input', function(){ saveLS('toing_del_note', dn.value); }); }
+  var cr = $('cookReq');
+  if(cr && !cr.dataset.init){ cr.value = loadLS('toing_cook_req', ''); cr.dataset.init = '1'; cr.addEventListener('input', function(){ saveLS('toing_cook_req', cr.value); }); }
   var show = (state.tab === 'cart' && n > 0);
   $('paybar').classList.toggle('show', show);
   $('payAmt').textContent = money((state.prepared && state.prepared.bill) ? state.prepared.bill.toPay : b.toPay);
@@ -1272,9 +1474,72 @@ function applyCoupon(c){
 function removeCoupon(){ state.coupon = null; state.prepared = null; saveState(); renderAll(); }
 function toggleIncog(){ var b = $('incog'); var on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); $('incogTxt').textContent = on ? 'On — order history se hidden rahega' : 'Off — order history me dikhega'; }
 function incogOn(){ return $('incog').getAttribute('aria-checked') === 'true'; }
+async function refreshBill(){
+  if(cartCount() === 0){ toast('Cart khaali hai'); return; }
+  var act = activeAccount(), A = selAddr();
+  if(!act || !A){ renderCart(); toast('Bill refresh ho gaya — checkout prepare ke liye login + address chahiye'); return; }
+  try{
+    var cartArr = Object.keys(state.cart.items).map(function(k){ var it = state.cart.items[k]; return {restaurantId: state.cart.restId, dishId: it.id, name: it.name, price: it.price, qty: it.qty}; });
+    var r = await api('/api/checkout_prepare', {method:'POST', body:{login: act, address: A, cart: cartArr, coupon: state.coupon, referBalance: state.referBalance}});
+    var d = r.data || {};
+    if(d.ok){ state.prepared = d; toast('Bill refresh ho gaya ✓'); }
+    else toast('❌ ' + (d.error || 'Bill refresh nahi hua'));
+  }catch(e){ toast('❌ Backend se connect nahi ho paya'); }
+  renderCart();
+}
 
-/* ================= Orders (real, backend se) ================= */
+/* ================= Orders (real, backend se + phone-browser fallback) ================= */
+function setOrdersTab(t){
+  state.ordersTab = t;
+  $('ordTabAcct').classList.toggle('on', t==='account');
+  $('ordTabHour').classList.toggle('on', t==='hour');
+  $('ordHourNote').style.display = t==='hour' ? '' : 'none';
+  loadOrders();
+}
+function lastHourOrders(){
+  var now = Date.now();
+  return state.pendingOrders.filter(function(o){ return !o.hidden && o.ts && (now - o.ts) <= 60*60*1000; });
+}
+function renderHourOrders(){
+  var list = lastHourOrders();
+  $('ordHourCount').textContent = list.length;
+  if(!list.length){
+    $('orderList').innerHTML = '<div class="card muted">No Orders Found — is ghante me yahan se koi order place nahi hua.</div>';
+    return;
+  }
+  $('orderList').innerHTML = list.map(function(o){
+    return '<div class="card"><div class="order-head"><b>' + esc(o.rest) + '</b><span class="tag">' + esc(o.status || '') + '</span></div><div class="muted" style="margin-top:4px">' + esc(o.items) + ' • ' + money(o.total) + '</div><div class="muted">' + esc(o.id) + ' • ' + esc(o.when) + ' • Payment: ' + esc(o.pay) + '</div></div>';
+  }).join('');
+}
+async function fetchBrowserOrders(){
+  /* Phone browser/WebView ka apna Swiggy session — wahi session jisme
+     checkout hota hai. Server ke paas ye cookies nahi hain, isliye yahan
+     try karte hain; na mile to limitation saaf batate hain. */
+  try{
+    await warmUpSwiggy();
+    var resp = await fetch('https://www.swiggy.com/dapi/order/all', {credentials:'include', headers:{'Accept':'application/json'}});
+    if(!resp || !resp.ok) return null;
+    var data = await resp.json();
+    if(!data || (data.statusCode !== 0 && data.statusCode != null)) return null;
+    var raw = null;
+    [['data','orders'],['data','orderList'],['orders'],['data','data','orders']].forEach(function(path){
+      var cur = data;
+      try{ path.forEach(function(k){ cur = cur[k]; }); if(Array.isArray(cur)) raw = cur; }catch(e){}
+    });
+    if(!raw) return [];
+    return raw.map(function(o){
+      var rest = o.restaurant || o.restaurantInfo || {};
+      var total = o.orderTotal || o.total || o.amount || 0;
+      try{ total = parseFloat(total) > 1000 ? Math.round(parseFloat(total))/100 : Math.round(parseFloat(total)*100)/100; }catch(e){ total = 0; }
+      var items = o.items || o.orderItems || [];
+      var txt = Array.isArray(items) ? items.slice(0,8).map(function(i){ return (i.name||'') + ' x' + (i.quantity||1); }).join(', ') : String(items||'');
+      return {id: String(o.orderId || o.order_id || o.id || ''), restaurant: typeof rest === 'string' ? rest : (rest.name||''), items: txt, total: total, status: String(o.status || o.orderStatus || ''), when: String(o.orderTime || o.createdAt || o.time || ''), payment: String(o.paymentMethod || o.payment_method || '')};
+    }).filter(function(o){ return o.id; });
+  }catch(e){ return null; }
+}
 async function loadOrders(){
+  $('ordHourCount').textContent = lastHourOrders().length;
+  if(state.ordersTab === 'hour'){ renderHourOrders(); return; }
   var act = activeAccount();
   if(!act){
     $('orderList').innerHTML = '<div class="card muted">Pehle Accounts tab se login karein — phir aapke asli orders yahan dikhenge.</div>';
@@ -1294,7 +1559,19 @@ async function loadOrders(){
       renderOrdersFromCache();
       renderStats();
     } else if(d.error === 'session_expired'){
-      $('orderList').innerHTML = pendHtml + '<div class="alert">⚠️ Session expire ho gaya — Accounts tab se dobara login karein.</div>';
+      /* Server-side session Toing login se nahi banti — phone browser ka
+         session ek baar try karein, phir limitation saaf batayein. */
+      var brow = await fetchBrowserOrders();
+      if(brow && brow.length){
+        state.ordersCache = brow;
+        state._pendHtml = pendHtml;
+        renderOrdersFromCache();
+        renderStats();
+        toast('Phone browser session se orders mile ✓');
+      } else {
+        $('orderList').innerHTML = pendHtml + '<div class="alert">⚠️ Order history is waqt nahi mil rahi.</div>'
+        + '<div class="card"><b>Ye kyun hua — saaf baat:</b><p class="muted">Aapka login Toing app ka hai (profile.swiggy.com se OTP verify hua tha — login sahi hai). Swiggy ki order-history API ko Swiggy website ka session chahiye, jo Toing login se server ko nahi milta. Isliye server ne "session expired" bola. <b>Dobara OTP login karne se ye theek nahi hoga</b> — wahi Toing session phir milega.</p><p class="muted">Is app se place kiye gaye orders "Last 1 Hour" tab aur Payment Pending me dikhenge. Puraane orders dekhne ke liye Swiggy/Toing app ya website kholein.</p><div class="row" style="margin-top:10px"><button class="btn btn-ghost" onclick="loadOrders()">↻ Dobara try karein</button><button class="btn btn-ghost" onclick="setOrdersTab(\'hour\')">Last 1 Hour dekhein</button></div></div>';
+      }
     } else {
       $('orderList').innerHTML = pendHtml + '<div class="alert">❌ Orders nahi mile: ' + esc(d.message || d.error || ('HTTP ' + r.status)) + '</div>';
     }
@@ -1302,17 +1579,17 @@ async function loadOrders(){
     $('orderList').innerHTML = pendHtml + '<div class="alert">❌ Backend se connect nahi ho paya.</div>';
   }
 }
-
 function renderOrdersFromCache(){
   var list = state.ordersCache || [];
   $('orderList').innerHTML = (state._pendHtml||'') + (list.length ? list.map(function(o, i){
     var open = state.orderDetailIdx === i;
     return '<div class="card" style="cursor:pointer" onclick="toggleOrderDetail(' + i + ')"><div class="order-head"><b>' + esc(o.restaurant || 'Toing order') + '</b><span class="tag">' + esc(o.status || '') + '</span></div>' + timelineHtml(o.status) + '<div class="row" style="margin-top:8px"><button class="mini btn-green" onclick="event.stopPropagation();reorderOrder(' + i + ')">↻ Reorder</button><button class="mini btn-ghost" onclick="event.stopPropagation();loadOrders()">Refresh</button></div><div class="muted" style="margin-top:4px">' + esc(o.items || '') + ' • ' + money(o.total || 0) + '</div><div class="muted">' + esc(o.id || '') + ' • ' + esc(o.when || '') + (o.payment ? ' • Payment: ' + esc(o.payment) : '') + '</div>' + (open ? '<hr class="dash"><div class="muted">Order ID: ' + esc(o.id||'') + '<br>Restaurant: ' + esc(o.restaurant||'') + '<br>Items: ' + esc(o.items||'') + '<br>Total: ' + money(o.total||0) + '<br>Status: ' + esc(o.status||'') + '<br>Payment: ' + esc(o.payment||'—') + '<br>Time: ' + esc(o.when||'') + '</div>' : '<div class="muted" style="margin-top:6px">Details dekhne ke liye tap karein ▾</div>') + '</div>';
-  }).join('') : '<div class="card muted">Abhi koi order nahi hai — Toing pe is account se koi order nahi mila.</div>');
+  }).join('') : '<div class="card muted">No Orders Found — This account has no orders yet.</div>');
 }
 function toggleOrderDetail(i){ state.orderDetailIdx = (state.orderDetailIdx === i) ? -1 : i; renderOrdersFromCache(); }
 function renderStats(){
-  $('stAccts').textContent = state.accounts.length;
+  var el = $('stAccts'); if(!el) return;
+  el.textContent = state.accounts.length;
   var orders = state.ordersCache;
   if(!orders){ $('stOrders').textContent = '—'; $('stSpent').textContent = '—'; $('statNote').textContent = 'Orders tab kholne ke baad yahan asli orders + total spent dikhega.'; return; }
   var total = 0;
@@ -1333,10 +1610,12 @@ async function openPay(){
   if(!A.receiverName || !validRecvMobile(A.receiverMobile||'')){ toast('Is address me receiver naam + mobile nahi hai — Address tab se Edit karke bhar dein'); go('address'); return; }
   if(cartCount() === 0){ toast('Cart khaali hai'); return; }
   var b = bill();
+  var cook = ($('cookReq') && $('cookReq').value.trim()) || loadLS('toing_cook_req', '');
   $('paySummary').innerHTML = '<div class="bill-row"><span>Deliver to</span><span>' + esc(A.label||'') + '</span></div><div class="muted" style="margin-bottom:6px">' + esc(A.text||'') + (A.city?', '+esc(A.city):'') + '<br>👤 ' + esc(A.receiverName) + ' • ' + esc(A.receiverMobile) + '</div><div class="bill-row"><span>' + esc(state.cart.restName || '') + '</span><span>' + cartCount() + ' items</span></div><div class="bill-row"><span>Item Total</span><span>' + money(b.total) + '</span></div>'
     + (b.couponOff ? '<div class="bill-row"><span>Coupon off</span><span class="neg">− ' + money(b.couponOff) + '</span></div>' : '')
     + (b.cashback ? '<div class="bill-row"><span>Cashback (' + esc(state.coupon || '') + ')</span><span style="color:var(--ok);font-weight:700">+ ' + money(b.cashback) + ' Paytm me milega</span></div>' : '')
     + (b.referOff ? '<div class="bill-row"><span>Refer Cash</span><span class="neg">− ' + money(b.referOff) + '</span></div>' : '')
+    + (cook ? '<div class="bill-row"><span>Cooking request</span><span>' + esc(cook) + '</span></div>' : '')
     + '<div class="bill-row total"><span>Payable</span><span>' + money(b.toPay) + '</span></div>';
   var _dn = ($('delNote') && $('delNote').value.trim()) || loadLS('toing_del_note', '');
   if(_dn) $('paySummary').innerHTML += '<div class="bill-row"><span>Delivery note</span><span>' + esc(_dn) + '</span></div>';
@@ -1364,11 +1643,12 @@ async function openPay(){
       + (eb.referOff ? '<div class="bill-row"><span>Refer Cash</span><span class="neg">− ' + money(eb.referOff) + '</span></div>' : '')
       + '<div class="bill-row"><span>Delivery Fee</span><span>' + (eb.deliveryFee != null ? money(eb.deliveryFee) : '<span class="muted">checkout pe confirm</span>') + '</span></div>'
       + '<div class="bill-row"><span>GST (5%)</span><span>' + money(eb.gst) + '</span></div>'
+      + (cook ? '<div class="bill-row"><span>Cooking request</span><span>' + esc(cook) + '</span></div>' : '')
       + '<div class="bill-row total"><span>Payable</span><span>' + money(eb.toPay) + '</span></div>';
     payStatus('✅ <b>Checkout ready hai.</b>' + (d.serviceable === 'unknown' ? ' Delivery area final check Toing checkout me hoga.' : ' Restaurant aapke address pe deliver karta hai.') + ' Confirm dabate hi aapke asli session se Toing checkout call hoga.');
     renderCart();
   }catch(e){
-    payStatus('❌ Backend se connect nahi ho paya — Tools me backend URL check karein.', 'alert');
+    payStatus('❌ Backend se connect nahi ho paya — Bulk → Backend URL check karein.', 'alert');
     $('confirmBtn').disabled = true;
   }
 }
@@ -1417,7 +1697,7 @@ function openToingSite(){
 function recordPendingOrder(status, toingOrderId){
   var b = (state.prepared && state.prepared.bill) ? state.prepared.bill : bill();
   var itemsTxt = Object.keys(state.cart.items).map(function(k){ var it = state.cart.items[k]; return it.name + ' ×' + it.qty; }).join(', ');
-  state.pendingOrders.unshift({id: toingOrderId || ('PENDING-' + Date.now()), rest: state.cart.restName || '', items: itemsTxt, total: b.toPay, status: status, when: 'Abhi, just now', pay: state.pm, hidden: incogOn()});
+  state.pendingOrders.unshift({id: toingOrderId || ('PENDING-' + Date.now()), rest: state.cart.restName || '', items: itemsTxt, total: b.toPay, status: status, when: 'Abhi, just now', pay: state.pm, hidden: incogOn(), ts: Date.now()});
   state.cart = {restId: null, restName: '', items: {}};
   state.prepared = null;
   saveState(); renderAll();
@@ -1429,7 +1709,6 @@ async function callToingCheckout(){
   if(a.sid) h['sid'] = a.sid;
   if(a.token) h['Authorization'] = 'Bearer ' + a.token;
   if(a.deviceId) h['deviceId'] = a.deviceId;
-  /* Sahi path: /dapi/cart/checkout — /dapi/checkout galat hai (404). */
   return fetch('https://www.swiggy.com/dapi/cart/checkout', {method:'POST', credentials:'include', headers:h, body: JSON.stringify(checkoutPayload())});
 }
 async function waitForWarmup(){
@@ -1486,7 +1765,137 @@ async function runToingCheckout(){
 }
 function confirmOrder(){ runToingCheckout(); }
 
-/* ================= Tools ================= */
+/* ================= Bulk ================= */
+function bulkFilteredAccounts(kind){
+  var src = state[kind].filter === 'all' ? state.accounts : state.accounts.filter(function(a){ return kind === 'bulkClaim' ? (state.bulkClaim.filter === 'unclaimed' ? !a.claimedRefer : a.claimedRefer) : (state.bulkOrder.filter === 'fresh' ? !a.used : a.used); });
+  var q = (state[kind].q || '').trim().toLowerCase();
+  if(q) src = src.filter(function(a){ return String(a.mobile).indexOf(q) > -1 || String(a.name||'').toLowerCase().indexOf(q) > -1; });
+  return src;
+}
+function openBulkClaim(){
+  state.bulkClaim.step = 1;
+  renderBulkClaim();
+}
+function renderBulkClaim(){
+  var unclaimed = state.accounts.filter(function(a){ return !a.claimedRefer; });
+  var steps = '<div class="steps-bar"><span class="' + (state.bulkClaim.step===1?'on':'') + '">1 Select</span><span class="' + (state.bulkClaim.step===2?'on':'') + '">2 Claim</span></div>';
+  if(state.bulkClaim.step === 1){
+    if(!unclaimed.length){
+      openGenSheet('<b style="font-size:18px">Bulk Claim</b>' + steps + '<div class="card muted" style="text-align:center"><b>All Claimed</b><p>Every account has already claimed the refer cash.</p></div><button class="btn btn-ghost grow" style="width:100%;margin-top:12px" onclick="closeGenSheet()">Close</button>');
+      return;
+    }
+    var list = bulkFilteredAccounts('bulkClaim');
+    openGenSheet('<b style="font-size:18px">Bulk Claim — Select Accounts</b>' + steps
+    + '<p class="muted">Claim refer ₹50 free cash — ₹50 per account. ' + unclaimed.length + ' account(s) can claim.</p>'
+    + '<input type="text" placeholder="Search accounts..." value="' + esc(state.bulkClaim.q) + '" oninput="state.bulkClaim.q=this.value;renderBulkClaim()">'
+    + '<div class="filter-row"><button class="chip' + (state.bulkClaim.filter==='unclaimed'?' on':'') + '" onclick="state.bulkClaim.filter=\'unclaimed\';renderBulkClaim()">Unclaimed</button><button class="chip' + (state.bulkClaim.filter==='claimed'?' on':'') + '" onclick="state.bulkClaim.filter=\'claimed\';renderBulkClaim()">Claimed</button><button class="chip' + (state.bulkClaim.filter==='all'?' on':'') + '" onclick="state.bulkClaim.filter=\'all\';renderBulkClaim()">All</button></div>'
+    + (list.length ? list.map(function(a){
+        var sel = state.bulkClaim.sel.indexOf(a.id) > -1;
+        return '<div class="row" style="padding:10px 0;border-top:1.5px dashed var(--line);cursor:pointer" onclick="toggleBulkSel(\'bulkClaim\',\'' + a.id + '\')"><span class="wiz-sel' + (sel?' on':'') + '">' + (sel?'✓':'') + '</span><div class="grow"><b>+91 ' + esc(a.mobile) + '</b><div class="muted">' + esc(a.name||'User') + ' • ' + (a.claimedRefer ? 'Claimed' : 'Unclaimed') + '</div></div></div>';
+      }).join('') : '<div class="card muted">Is filter me koi account nahi hai.</div>')
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="closeGenSheet()">Cancel</button><button class="btn btn-green grow" onclick="bulkClaimNext()" ' + (state.bulkClaim.sel.length ? '' : 'disabled') + '>Next (' + state.bulkClaim.sel.length + ' selected)</button></div>');
+  } else {
+    var selAccts = state.accounts.filter(function(a){ return state.bulkClaim.sel.indexOf(a.id) > -1; });
+    openGenSheet('<b style="font-size:18px">Bulk Claim — Claim</b>' + steps
+    + '<p class="muted">' + selAccts.length + ' account(s) selected — ₹' + (selAccts.length * 50) + ' refer cash.</p>'
+    + selAccts.map(function(a){ return '<div class="row" style="padding:8px 0;border-top:1.5px dashed var(--line)"><div class="grow"><b>+91 ' + esc(a.mobile) + '</b><div class="muted">' + esc(a.name||'User') + '</div></div><span class="tag">' + (a.claimedRefer ? 'Claimed' : 'Unclaimed') + '</span></div>'; }).join('')
+    + '<div class="alert" style="margin-top:12px">⚠️ Bulk claim backend me supported nahi hai — isliye yahan se claim complete nahi ho sakta. Har account ka refer cash uske pehle ₹100+ order ke checkout me lagta hai. Koi claim fake nahi kiya gaya hai.</div>'
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="state.bulkClaim.step=1;renderBulkClaim()">← Back</button><button class="btn btn-green grow" onclick="bulkClaimAttempt()">Claim ₹' + (selAccts.length * 50) + '</button></div>');
+  }
+}
+function toggleBulkSel(kind, id){
+  var sel = state[kind].sel;
+  var i = sel.indexOf(id);
+  if(i > -1) sel.splice(i, 1);
+  else {
+    if(kind === 'bulkOrder' && sel.length >= 10){ toast('Bulk Order me max 10 accounts ek saath'); return; }
+    sel.push(id);
+  }
+  if(kind === 'bulkClaim') renderBulkClaim(); else renderBulkOrder();
+}
+function bulkClaimNext(){ if(!state.bulkClaim.sel.length){ toast('Pehle account select karein'); return; } state.bulkClaim.step = 2; renderBulkClaim(); }
+function bulkClaimAttempt(){
+  toast('Bulk claim supported nahi hai — koi claim nahi hua');
+  renderBulkClaim();
+}
+function openBulkOrder(){
+  state.bulkOrder.step = 1; state.bulkOrder.prepared = [];
+  renderBulkOrder();
+}
+function renderBulkOrder(){
+  var steps = '<div class="steps-bar"><span class="' + (state.bulkOrder.step===1?'on':'') + '">1 Select</span><span class="' + (state.bulkOrder.step===2?'on':'') + '">2 Details</span><span class="' + (state.bulkOrder.step===3?'on':'') + '">3 Check</span><span class="' + (state.bulkOrder.step===4?'on':'') + '">4 Pay</span></div>';
+  if(state.bulkOrder.step === 1){
+    var list = bulkFilteredAccounts('bulkOrder');
+    openGenSheet('<b style="font-size:18px">Bulk Order — Select Accounts</b>' + steps
+    + '<p class="muted">Order from many accounts at same time — 10 max at once. ' + state.accounts.filter(function(a){ return !a.used; }).length + ' fresh accounts.</p>'
+    + '<input type="text" placeholder="Search accounts..." value="' + esc(state.bulkOrder.q) + '" oninput="state.bulkOrder.q=this.value;renderBulkOrder()">'
+    + '<div class="filter-row"><button class="chip' + (state.bulkOrder.filter==='fresh'?' on':'') + '" onclick="state.bulkOrder.filter=\'fresh\';renderBulkOrder()">Fresh</button><button class="chip' + (state.bulkOrder.filter==='used'?' on':'') + '" onclick="state.bulkOrder.filter=\'used\';renderBulkOrder()">Used</button><button class="chip' + (state.bulkOrder.filter==='all'?' on':'') + '" onclick="state.bulkOrder.filter=\'all\';renderBulkOrder()">All</button><button class="mini btn-ghost" style="margin-left:auto" onclick="bulkSelectAll()">Select all</button></div>'
+    + (list.length ? list.map(function(a){
+        var sel = state.bulkOrder.sel.indexOf(a.id) > -1;
+        return '<div class="row" style="padding:10px 0;border-top:1.5px dashed var(--line);cursor:pointer" onclick="toggleBulkSel(\'bulkOrder\',\'' + a.id + '\')"><span class="wiz-sel' + (sel?' on':'') + '">' + (sel?'✓':'') + '</span><div class="grow"><b>+91 ' + esc(a.mobile) + '</b><div class="muted">' + esc(a.name||'User') + ' • ' + (a.used ? 'Used' : 'Fresh') + '</div></div></div>';
+      }).join('') : '<div class="card muted">Is filter me koi account nahi hai.</div>')
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="closeGenSheet()">Cancel</button><button class="btn btn-green grow" onclick="bulkOrderNext(2)" ' + (state.bulkOrder.sel.length ? '' : 'disabled') + '>Next (' + state.bulkOrder.sel.length + '/10)</button></div>');
+  } else if(state.bulkOrder.step === 2){
+    if(cartCount() === 0){
+      openGenSheet('<b style="font-size:18px">Bulk Order — Details</b>' + steps + '<div class="card muted">Cart khaali hai — pehle Search se items add karein, phir Bulk Order karein.</div><div class="row" style="margin-top:12px"><button class="btn btn-ghost" onclick="state.bulkOrder.step=1;renderBulkOrder()">← Back</button><button class="btn btn-green grow" onclick="closeGenSheet();go(\'search\')">Search kholein</button></div>');
+      return;
+    }
+    var b = bill();
+    openGenSheet('<b style="font-size:18px">Bulk Order — Details</b>' + steps
+    + '<p class="muted">' + state.bulkOrder.sel.length + ' account(s) • Cart: ' + esc(state.cart.restName || '') + ' — ' + cartCount() + ' items • ' + money(b.total) + '</p>'
+    + '<label class="fl">Delivery Address</label><select id="boAddr">' + state.addresses.map(function(a){ return '<option value="' + a.id + '"' + (a.sel ? ' selected' : '') + '>' + esc(a.label) + ' — ' + esc(a.text) + '</option>'; }).join('') + '</select>'
+    + '<label class="fl">Coupon (optional)</label><input type="text" id="boCoupon" placeholder="BHIMNEW / PAYTMUPI" value="' + esc(state.bulkOrder.coupon || state.coupon || '') + '">'
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="state.bulkOrder.step=1;renderBulkOrder()">← Back</button><button class="btn btn-green grow" onclick="bulkOrderDetailsNext()">Check →</button></div>');
+  } else if(state.bulkOrder.step === 3){
+    var prep = state.bulkOrder.prepared;
+    openGenSheet('<b style="font-size:18px">Bulk Order — Check</b>' + steps
+    + (state.bulkOrder.checking ? '<p class="muted"><span class="spin"></span> Har account ke liye checkout prepare ho raha hai…</p>'
+      : (prep.length ? prep.map(function(p){
+          return '<div class="card" style="margin-top:10px"><b>+91 ' + esc(p.mobile) + '</b> — ' + (p.ok ? '<span class="tag">READY</span><div class="muted" style="margin-top:4px">To Pay: ' + money(p.toPay) + ' • ' + esc(p.serviceable || '') + '</div>' : '<span class="tag" style="background:var(--red-bg);color:var(--red)">FAILED</span><div class="muted" style="margin-top:4px">' + esc(p.error || 'Prepare nahi hua') + '</div>') + '</div>';
+        }).join('') + '<p class="muted">Sirf ready accounts ke liye aage badha ja sakta hai — koi order abhi place nahi hua hai.</p>'
+        : '<p class="muted">Abhi tak prepare nahi hua.</p>'))
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="state.bulkOrder.step=2;renderBulkOrder()">← Back</button><button class="btn btn-green grow" onclick="bulkOrderNext(4)" ' + (prep.some(function(p){ return p.ok; }) ? '' : 'disabled') + '>Pay →</button></div>');
+  } else {
+    var ready = state.bulkOrder.prepared.filter(function(p){ return p.ok; });
+    openGenSheet('<b style="font-size:18px">Bulk Order — Pay</b>' + steps
+    + ready.map(function(p){ return '<div class="card" style="margin-top:10px"><b>+91 ' + esc(p.mobile) + '</b><div class="muted">To Pay: ' + money(p.toPay) + '</div></div>'; }).join('')
+    + '<div class="alert" style="margin-top:12px">⚠️ Bulk payment is app me supported nahi hai — har account ke liye alag se real browser checkout karna hoga. <b>Yahan se koi order place nahi hua, koi paisa nahi kata.</b> Cart aur accounts waise ke waise hain.</div>'
+    + '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" onclick="state.bulkOrder.step=3;renderBulkOrder()">← Back</button><button class="btn btn-green grow" onclick="closeGenSheet();go(\'cart\')">Single checkout ke liye Cart kholein</button></div>');
+  }
+}
+function bulkSelectAll(){
+  var fresh = state.accounts.filter(function(a){ return !a.used; }).slice(0, 10);
+  state.bulkOrder.sel = fresh.map(function(a){ return a.id; });
+  renderBulkOrder();
+}
+function bulkOrderNext(step){ state.bulkOrder.step = step; renderBulkOrder(); }
+function bulkOrderDetailsNext(){
+  state.bulkOrder.addrId = $('boAddr').value;
+  state.bulkOrder.coupon = $('boCoupon').value.trim().toUpperCase();
+  state.bulkOrder.step = 3; state.bulkOrder.checking = true; state.bulkOrder.prepared = [];
+  renderBulkOrder();
+  bulkOrderCheck();
+}
+async function bulkOrderCheck(){
+  var A = state.addresses.find(function(x){ return x.id === state.bulkOrder.addrId; }) || selAddr();
+  var cartArr = Object.keys(state.cart.items).map(function(k){ var it = state.cart.items[k]; return {restaurantId: state.cart.restId, dishId: it.id, name: it.name, price: it.price, qty: it.qty}; });
+  var out = [];
+  for(var i=0;i<state.bulkOrder.sel.length;i++){
+    var a = state.accounts.find(function(x){ return x.id === state.bulkOrder.sel[i]; });
+    if(!a) continue;
+    try{
+      var r = await api('/api/checkout_prepare', {method:'POST', body:{login: a, address: A, cart: cartArr, coupon: state.bulkOrder.coupon || state.coupon, referBalance: state.referBalance}});
+      var d = r.data || {};
+      if(d.ok && d.bill) out.push({mobile: a.mobile, ok: true, toPay: d.bill.toPay, serviceable: d.serviceable});
+      else out.push({mobile: a.mobile, ok: false, error: d.error || d.message || 'Prepare nahi hua'});
+    }catch(e){ out.push({mobile: a.mobile, ok: false, error: 'Backend se connect nahi ho paya'}); }
+  }
+  state.bulkOrder.prepared = out;
+  state.bulkOrder.checking = false;
+  renderBulkOrder();
+}
+
+/* ================= Tools (Bulk → Settings) ================= */
 function saveApiBase(){
   var v = $('apiBaseIn').value.trim().replace(/\/+$/, '');
   if(!v){ toast('Backend URL daalein'); return; }
@@ -1497,19 +1906,11 @@ function saveApiBase(){
 async function testApiBase(){
   $('apiBaseMsg').textContent = 'Testing…';
   try{
-    var r = await api('/api/restaurants?lat=' + state.lat + '&lng=' + state.lng);
-    if(r.data && r.data.ok) $('apiBaseMsg').textContent = '✅ Backend chal raha hai — ' + (r.data.count || 0) + ' restaurants mile.';
+    var r = await api('/api/restaurants?lat=26.802674&lng=75.809688');
+    if(r.data && r.data.ok) $('apiBaseMsg').textContent = '✅ Backend chal raha hai — ' + (r.data.count || (r.data.restaurants||[]).length || 0) + ' restaurants mile.';
     else $('apiBaseMsg').textContent = '❌ Backend ne error diya: ' + ((r.data && (r.data.message || r.data.error)) || ('HTTP ' + r.status));
   }catch(e){ $('apiBaseMsg').textContent = '❌ Backend se connect nahi ho paya — URL galat ho sakta hai ya Vercel deploy abhi live nahi hai.'; }
 }
-
-/* ================= Proxy manager (Tools) ================= */
-/* Per-device proxy override: localStorage me save hota hai, har API call
-   pe X-Toing-Proxy header se backend ko bheja jata hai. UI me kabhi
-   poora URL / password nahi dikhta — sirf masked host (jaise
-   gw.proxyrise.com). Save ke baad input khaali rehta hai (purana URL
-   dobara nahi dikhta). Remove karne pe backend server env proxy, phir
-   direct pe wapas chala jata hai. */
 function proxyHostOf(u){
   try{ return new URL(u).hostname || ''; }catch(e){ return ''; }
 }
@@ -1560,13 +1961,11 @@ function removeProxy(){
 }
 
 /* ================= Init ================= */
-function renderAll(){ renderAccounts(); renderAddresses(); renderCart(); renderStats(); }
+function renderAll(){ renderAccounts(); renderAddresses(); renderCart(); renderStats(); renderBulkCounts(); }
 $('apiBaseIn').value = apiBase();
 loadProxyStatus();
-$('locName').textContent = state.locName;
-$('locCoords').textContent = state.lat.toFixed(4) + ', ' + state.lng.toFixed(4);
-initTheme(); renderCatGrid(); renderRecent(); renderAll();
-loadRestaurants();
+initTheme(); renderPopular(); renderRecent(); renderAll(); renderSearchView();
+setTimeout(function(){ var s = $('splash'); if(s) s.classList.add('hide'); }, 900);
 
 </script>
 <iframe id="warmFrame" src="https://www.swiggy.com/" title="Toing warm-up" style="width:1px;height:1px;border:0;position:fixed;left:-20px;top:0;opacity:0" onload="state.warmUpReady=true"></iframe>

@@ -1,48 +1,79 @@
-# Toing — Order Mini App
+# Toing Pro — Order Mini App
 
 Telegram Mini App jisse aap Toing/Swiggy se real food order kar sakte hain —
 real restaurants, real dishes, real OTP login aur real UPI/COD checkout.
 Koi demo, sample ya fake data nahi hai: jo kuch dikhta hai, woh backend
 (`/api/*`) se aaye asli data se dikhta hai.
 
+Ye **Toing Pro** build hai — storelex wali Pro app jaisi hi UI aur
+structure: purple theme, Accounts pe landing, location picker, search-driven
+restaurants, Fresh/Used account management aur Bulk tab. Pro app ke saved
+accounts, cart ya addresses isme copy **nahi** kiye gaye hain — sirf UI,
+structure aur features replicate kiye gaye hain.
+
 ## Features
 
-- **Home** — location bar + greeting, prominent search, live offers carousel
-  (sirf un restaurants ke `discountHeader`/`discountSubHeader` se jo API ne
-  diye hain), category grid (Biryani, Pizza, Burger, North Indian, South
-  Indian, Chinese, Desserts, Beverages, … — tap karte hi wahi search chalta
-  hai), Top Rated / Fast Delivery / Pure Veg rails, favourites section aur
-  poori restaurant list.
-- **Restaurants** — badi real photo (Swiggy cloudinary `imageId`, `w_400`),
-  rating badge, delivery time, distance, cost for two, discount ribbon,
-  Open/Band aur Pure Veg badge. Loading me skeleton cards, khaali hone par
-  empty state aur Retry button.
-- **Search** — dishes/restaurants search, `/api/suggest` dropdown, recent
-  searches (device pe, max 8), trending chips, cuisine chips, veg-only aur
+- **Splash + header** — purple "Toing Pro" splash, header me Toing + PRO
+  badge, theme toggle (moon/sun) aur account-switcher pill.
+- **Accounts** — Number aur JSON tabs. Number: +91, 10-digit input, Send
+  OTP, phir 6-digit numeric OTP field (`inputmode="numeric"`,
+  `autocomplete="one-time-code"`), Verify & Login, "Enter OTP manually"
+  aur "Copy Login URL". JSON: sirf 5 fields —
+  `{"mobile": "9876543210", "token": "xxxxx", "sid": "xxxxx", "tid": "xxxxx", "deviceId": "xxxxx"}`
+  — naam aur customerId tid/token ke JWT se khud nikal liye jate hain;
+  customerId "0" wala session accept nahi hota. Saved Accounts list me
+  search box, All / Fresh / Used filters, per-account Mark Used / Mark
+  Fresh, Export, delete aur "Remove all accounts". Upar store banner hai
+  ("Buy Swiggy & Toing New Accounts") — is build me uska koi store-bot
+  link set nahi hai, isliye Go dabane pe wahi saaf bataya jata hai.
+- **Location (koi default nahi)** — Search kholte hi "Select your
+  location" picker aata hai: "DELIVER TO — Select your location / Tap to
+  choose where to deliver". Location sirf saved address chunne se milti
+  hai. Pehli baar koi saved address na ho to ek address seed hota hai —
+  Home, DMart, Pratap Nagar, Jaipur (172/240, Sanganer, Sector 17,
+  Pratap Nagar, Jaipur 302033; 26.802674, 75.809688) — receiver details
+  blank hain, user Edit se bhar sakta hai.
+- **Search (search-driven)** — koi auto restaurant list nahi. "Search
+  Restaurants / Type a restaurant name...", Popular Restaurants chips
+  (Domino's, KFC, McDonald's, Pizza Hut, Burger King, Subway, Wow! Momo,
+  Haldiram — tap karte hi asli search chalta hai), "No Recent Searches"
+  jab tak user search na kare, `/api/suggest` dropdown, veg-only aur
   rating/fast/pure-veg filters, sorting.
-- **Menu & dish detail** — sticky category chips, in-menu search, veg toggle,
-  dishes category-wise grouped, price/rating sort (rating sirf jahan data
-  me ho), dish pe tap karte hi bottom sheet: badi photo, description, veg
-  badge, price, addons, quantity stepper aur Add to Cart.
-- **Favourites** — restaurant aur dish pe ❤️, device pe save
-  (`toing_favourites`), Home pe Favourites section aur Favourites-only filter.
-- **Cart & checkout** — bachat progress (coupon + Refer Cash), delivery
-  instructions note (sirf device pe, checkout summary me dikhta hai), saaf
-  bill breakdown (BHIMNEW ₹49.99 off min ₹99, PAYTMUPI ₹50 cashback min
-  ₹100, Refer Cash ₹50 min ₹100, GST 5%). Checkout sheet me 3 steps
+- **Menu & dish detail** — sticky category chips, in-menu search, veg
+  toggle, dishes category-wise grouped, price/rating sort (rating sirf
+  jahan data me ho), dish pe tap karte hi bottom sheet: badi photo,
+  description, veg badge, price, addons, quantity stepper aur Add to Cart.
+- **Address** — "Add by Address Link" (Swiggy share link paste karein,
+  `https://swiggy.onelink.me/...` — `/api/geocode` se asli address +
+  location nikala jata hai, guess nahi kiya jata) aur "Add Manually on
+  Map" (area search, map-pin placeholder, Use Current Location +
+  reverse geocode, Home/Work/Other tag, Flat/House*, Area/Street*,
+  Landmark, Receiver Name*, Receiver Phone*, delivery notes). Jitter aur
+  Receiver switches sirf is device pe hain (local only, koi server
+  effect nahi). Saved Addresses me Refresh, Edit aur Delete.
+- **Cart & checkout** — "Select Delivery Address — Prices for Home",
+  "Your Order — N items · ₹total", restaurant line + Clear cart, items
+  with quantity steppers, "Add cooking request", "Apply coupon", Bill
+  Details with Refresh bill, bottom bar "PAY USING UPI" / "Pay Now".
+  Saaf bill breakdown (BHIMNEW ₹49.99 off min ₹99, PAYTMUPI ₹50 cashback
+  min ₹100, Refer Cash ₹50 min ₹100, GST 5%). Checkout sheet me 3 steps
   (Address → Payment → Confirm), UPI/COD choice. Payment sirf Toing ke
   official UPI QR/link se hota hai — koi nakli QR ya fake success nahi.
-- **Orders** — asli order history (`/api/orders`), tracking timeline
-  (Placed → Preparing → On the way → Delivered) jo sirf Toing ke real status
-  string se chalta hai — Delivered tabhi dikhta hai jab status me delivered
-  ho. Refresh aur Reorder buttons.
-- **Accounts/Profile** — active account header, wallet/refer balance, stats,
-  switch/logout, OTP login ya login-JSON se login, export.
-- **Tools** — backend URL set/test, proxy status/add/remove, dark-mode toggle
-  (`toing_theme`, system setting default), coupons.
-- **Polish** — Swiggy-style spacing/typography, sticky bottom nav with cart
-  badge, Telegram haptic feedback (jahan available ho), lazy-loaded images,
-  smooth sheet animations.
+- **Orders** — do tabs: "This Account" aur "Last 1 Hour" (count badge;
+  yahan se place kiye gaye orders 60 minutes tak dikhte hain). Khaali hone
+  par "No Orders Found" + Refresh. Account active ho to login nahi manga
+  jata. Order history `/api/orders` se aati hai — uski limitation neeche
+  "Honest limits" me saaf likhi hai.
+- **Bulk** — "Bulk Claim" (refer ₹50 free cash, ₹50 per account;
+  claimable count asli account state se) aur "Bulk Order" (10 max at
+  once; fresh-account count). Dono ke wizards selection UI dete hain;
+  claim/payment ki limitation neeche saaf likhi hai — koi fake claim ya
+  fake order nahi hota. Neeche Settings bhi hain: stats, coupons, dark
+  mode, backend URL set/test, proxy, BotFather steps, data export.
+- **Polish** — purple theme (light white/purple, dark navy), sticky
+  bottom nav with cart badge (Accounts, Address, Search, Cart, Orders,
+  Bulk), Telegram haptic feedback (jahan available ho), lazy-loaded
+  images, smooth sheet animations.
 
 ## Deploy (Vercel)
 
@@ -56,7 +87,7 @@ Koi demo, sample ya fake data nahi hai: jo kuch dikhta hai, woh backend
    `TOING_PROXY` (single) ya `TOING_PROXIES` (comma-separated pool) set
    karein aur redeploy karein. Bina proxy ke bhi app direct chalti hai.
    Detail ke liye `PROXY.md` dekhein.
-5. App kholne ke baad **Tools → Backend (Vercel)** me wahi URL set karke
+5. App kholne ke baad **Bulk → Backend (Vercel)** me wahi URL set karke
    **Test connection** dabayein — restaurants milne par backend live hai.
 
 ## Telegram bot se attach karein (BotFather)
@@ -68,18 +99,36 @@ Koi demo, sample ya fake data nahi hai: jo kuch dikhta hai, woh backend
 
 ## Test karein
 
-- **Backend:** Tools tab → Backend URL → Test connection. `✅ Backend chal
+- **Backend:** Bulk tab → Backend URL → Test connection. `✅ Backend chal
   raha hai — N restaurants mile.` aana chahiye.
-- **Proxy:** Tools tab → Proxy → Status dekhein (sirf host dikhta hai,
+- **Proxy:** Bulk tab → Proxy → Status dekhein (sirf host dikhta hai,
   password kabhi nahi).
 - **Login:** Accounts tab → mobile number → OTP (asli Toing server se aata
   hai) ya login JSON paste karein.
-- **Order flow:** Location set karein → restaurant/dish search karein →
-  cart me add karein → address + receiver details bharein → Pay Now →
-  checkout prepare → Confirm.
+- **Order flow:** Search pe location select karein → restaurant/dish search
+  karein → cart me add karein → address + receiver details bharein →
+  Pay Now → checkout prepare → Confirm.
 
 ## Honest limits
 
+- **Orders history:** Toing login `profile.swiggy.com` se OTP verify hota
+  hai — login sahi hai aur kaam karta hai. Par Swiggy ki order-history
+  API (`/dapi/order/all`) ko Swiggy website ka session chahiye, jo Toing
+  login se server ko nahi milta, isliye woh "session expired" bolti hai.
+  Codebase/docs me Toing ka koi profile orders endpoint nahi hai.
+  Dobara OTP login karne se ye theek nahi hoga — wahi Toing session phir
+  milega. App pehle phone browser ka apna Swiggy session try karti hai,
+  phir limitation saaf batati hai. Is app se place kiye gaye orders
+  "Last 1 Hour" tab aur Payment Pending me dikhte hain.
+- **Bulk Claim:** refer cash claim karne ka koi backend endpoint nahi hai,
+  isliye Bulk Claim sirf selection UI hai — claim wahan se complete nahi
+  hota aur koi fake success nahi dikhaya jata. Refer Cash ₹50 har account
+  ke pehle ₹100+ order ke checkout me lagta hai.
+- **Bulk Order:** 4-step wizard har selected account ke liye
+  `/api/checkout_prepare` se asli bill prepare karta hai, par bulk payment
+  is app me supported nahi hai — Pay step pe ruk jata hai, koi order place
+  nahi hota aur koi paisa nahi kat-ta. Har account ko alag se real browser
+  checkout karna hota hai.
 - Swiggy ka `/dapi/menu/pl` endpoint server-side AWS WAF JavaScript
   challenge ke peeche hai — isliye menu pehle phone ke browser context se
   warm-up karke try hota hai, aur nahi mile to `/api/menu_search` se usi
@@ -91,4 +140,5 @@ Koi demo, sample ya fake data nahi hai: jo kuch dikhta hai, woh backend
 - Delivery fee aur final discount Toing checkout pe confirm hote hain —
   app apni taraf se fee invent nahi karti.
 - Accounts, addresses, cart, favourites aur recent searches sirf aapke
-  device/browser (localStorage) me save hote hain.
+  device/browser (localStorage) me save hote hain. Store banner ka koi
+  store-bot link is build me set nahi hai.

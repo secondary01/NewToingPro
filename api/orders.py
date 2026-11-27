@@ -5,6 +5,16 @@ cookies (tid/token/_sid from the login JSON). Swiggy answers 200 with
 statusCode 1 'Session expired' when the session is dead — that is
 surfaced honestly, never papered over with sample orders. When the
 session is alive, the real orders Swiggy returns are listed.
+
+KNOWN LIMITATION (verified 2026-11-28): a Toing login comes from
+profile.swiggy.com (OTP verify) and is NOT a Swiggy web session, so
+/dapi/order/all almost always answers statusCode 1 'Session expired'
+for it. There is NO Toing profile endpoint for order history anywhere
+in this codebase or its docs — only this Swiggy dapi endpoint exists.
+Re-logging in with OTP returns the same kind of Toing session, so it
+cannot fix this; the frontend therefore says so plainly (and tries the
+phone browser's own Swiggy session first) instead of asking the user
+to log in again. The OTP login itself is untouched and works.
 """
 import os
 import sys
@@ -79,7 +89,12 @@ def handle(body, proxy_override=None):
     if data.get("statusCode") not in (None, 0):
         return 401, {"ok": False, "error": "session_expired",
                      "message": str(data.get("statusMessage") or data.get("message")
-                                    or "Session expire ho gaya — dobara login karein")}
+                                    or "Session expire ho gaya"),
+                     "detail": ("Toing login (profile.swiggy.com) Swiggy web session nahi hai, "
+                                "isliye Swiggy ki order-history API is session ko expired batati hai. "
+                                "Dobara OTP login karne se ye theek nahi hoga — wahi Toing session phir milega. "
+                                "Is app se place kiye gaye orders 'Last 1 Hour' / Payment Pending me dikhte hain."),
+                     "retryLoginWontHelp": True}
     raw_orders = None
     for path in (("data", "orders"), ("data", "orderList"), ("orders",), ("data", "data", "orders")):
         cur = data
