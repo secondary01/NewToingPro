@@ -78,8 +78,8 @@ def handle(params, proxy_override=None):
     if not rid:
         return 400, {"ok": False, "error": "restaurantId dein"}
     try:
-        lat = float(params.get("lat") or 17.3850)
-        lng = float(params.get("lng") or 78.4867)
+        lat = float(params.get("lat") or 26.802674)
+        lng = float(params.get("lng") or 75.809688)
     except Exception:
         return 400, {"ok": False, "error": "lat/lng sahi nahi hain"}
     url = ("%s/dapi/menu/pl?page-type=REGULAR&complete-menu=true&lat=%s&lng=%s"

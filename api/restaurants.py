@@ -158,8 +158,8 @@ def fetch_all_restaurants(lat, lng, proxy_override=None):
 
 def handle(params, proxy_override=None):
     try:
-        lat = float(params.get("lat") or 17.3850)
-        lng = float(params.get("lng") or 78.4867)
+        lat = float(params.get("lat") or 26.802674)
+        lng = float(params.get("lng") or 75.809688)
     except Exception:
         return 400, {"ok": False, "error": "lat/lng sahi nahi hain"}
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):

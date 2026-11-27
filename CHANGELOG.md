@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Location update (2026-11-28)
+- Default location Hyderabad se badal kar **DMart, Pratap Nagar, Jaipur** kar di — **26.802674, 75.809688** (172/240, Sanganer, Sector 17, Pratap Nagar, Jaipur 302033).
+- `index.html` me default lat/lng, location naam aur address form ke placeholders Jaipur ke kar diye; `api/*.py` ke fallback lat/lng bhi wahi kar diye.
+- Is location pe backend se test kiya: **33 restaurants** mile, jinme Domino's Pizza (0.1 km), Burger Farm (0.1 km), La Pino'z Pizza (0.6 km), Bakingo Pratap Nagar shaamil hain.
+
 ## Advanced version (2026-11-28) — `index.html` 1395 → 1574 lines
 
 ### Branding / gate removal

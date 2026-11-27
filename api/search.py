@@ -99,8 +99,8 @@ def handle(params, proxy_override=None):
     if not q:
         return 400, {"ok": False, "error": "Search ke liye q likhein"}
     try:
-        lat = float(params.get("lat") or 17.3850)
-        lng = float(params.get("lng") or 78.4867)
+        lat = float(params.get("lat") or 26.802674)
+        lng = float(params.get("lng") or 75.809688)
     except Exception:
         return 400, {"ok": False, "error": "lat/lng sahi nahi hain"}
     tab = (params.get("tab") or "dish").strip().lower()

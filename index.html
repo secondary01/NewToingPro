@@ -219,14 +219,14 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
     <label class="fl">Poora address</label>
     <input type="text" id="adText" placeholder="House no, street, area">
     <label class="fl">City</label>
-    <input type="text" id="adCity" placeholder="Jaise: Hyderabad">
+    <input type="text" id="adCity" placeholder="Jaise: Jaipur">
     <label class="fl">Receiver ka naam</label>
     <input type="text" id="adRecvName" placeholder="Jaise: Huang" maxlength="60">
     <label class="fl">Receiver ka mobile number</label>
     <input type="tel" id="adRecvMobile" placeholder="10-digit mobile (delivery partner isi pe call karega)" maxlength="10" inputmode="numeric">
     <div class="row">
-      <div class="grow"><label class="fl">Latitude (optional)</label><input type="text" id="adLat" placeholder="17.3850" inputmode="decimal"></div>
-      <div class="grow"><label class="fl">Longitude (optional)</label><input type="text" id="adLng" placeholder="78.4867" inputmode="decimal"></div>
+      <div class="grow"><label class="fl">Latitude (optional)</label><input type="text" id="adLat" placeholder="26.8027" inputmode="decimal"></div>
+      <div class="grow"><label class="fl">Longitude (optional)</label><input type="text" id="adLng" placeholder="75.8097" inputmode="decimal"></div>
     </div>
     <div class="row" style="margin-top:14px"><button class="btn btn-green grow" id="adSaveBtn" onclick="addAddress()">Address save karein</button></div>
     <p class="muted">Lat/lng bina diye address save ho jayega, par delivery-area check Toing checkout pe hoga.</p>
@@ -245,7 +245,7 @@ html[data-theme="dark"]{--bg1:#0a291a;--bg2:#0d3824;--paper:#122d1d;--ink:#e6faf
   <div class="card" style="margin-top:14px">
     <div class="locbar">
       <span class="pin">📍</span>
-      <div class="grow"><b id="locName">Hyderabad</b><div class="muted" id="locCoords">17.3850, 78.4867</div></div>
+      <div class="grow"><b id="locName">DMart, Pratap Nagar, Jaipur</b><div class="muted" id="locCoords">26.8027, 75.8097</div></div>
       <button class="btn btn-ghost mini" onclick="useCurrentLocation(true)">Current location</button>
     </div>
   </div>
@@ -479,7 +479,7 @@ function loadLS(k, fb){ try{ var v = JSON.parse(localStorage.getItem(k)); return
 function saveLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 var state = {
   tab: 'search', searchTab: 'dish', vegOnly: false,
-  lat: 17.3850, lng: 78.4867, locName: 'Hyderabad',
+  lat: 26.802674, lng: 75.809688, locName: 'DMart, Pratap Nagar, Jaipur',
   accounts: loadLS('toing_accounts', []),
   addresses: loadLS('toing_addresses', []),
   cart: loadLS('toing_cart', {restId:null, restName:'', items:{}}),
