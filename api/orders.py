@@ -9,12 +9,24 @@ session is alive, the real orders Swiggy returns are listed.
 KNOWN LIMITATION (verified 2026-11-28): a Toing login comes from
 profile.swiggy.com (OTP verify) and is NOT a Swiggy web session, so
 /dapi/order/all almost always answers statusCode 1 'Session expired'
-for it. There is NO Toing profile endpoint for order history anywhere
-in this codebase or its docs — only this Swiggy dapi endpoint exists.
-Re-logging in with OTP returns the same kind of Toing session, so it
-cannot fix this; the frontend therefore says so plainly (and tries the
-phone browser's own Swiggy session first) instead of asking the user
-to log in again. The OTP login itself is untouched and works.
+for it — tested with TWO real logins (OTP-verified + the user's own
+Pro-app session JSON). There is NO Toing profile endpoint for order
+history: on 2026-11-28 ten candidate paths under
+profile.swiggy.com/api/v3/app were probed live with a real Toing
+login (/orders, /order/all, /orders/history, /user/orders,
+/customer/orders, /user/profile, /profile, /user,
+/orders?customerId=..., POST /orders) — every one returned 404.
+The Swiggy web OTP flow (dapi/auth/sms-otp + otp-verify with a
+csrfToken + __SW cookie) is real and documented, but server-side it
+is blocked by the AWS WAF (GET https://www.swiggy.com/ returns 202
+with x-amzn-waf-action: challenge and no csrfToken), so only a real
+browser can run it. THE WORKING PATH is Swiggy's official Builders
+Club API — see api/mcp.py: OAuth 2.1 + PKCE, get_food_orders.
+Re-logging in with Toing OTP returns the same kind of Toing session,
+so it cannot fix this; the frontend therefore tries MCP first, then
+the phone browser's own Swiggy session, and otherwise says so plainly
+instead of asking the user to log in again. The OTP login itself is
+untouched and works.
 """
 import os
 import sys

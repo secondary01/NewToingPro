@@ -1,5 +1,83 @@
 # CHANGELOG
 
+## Real endpoints + Swiggy Official connect (2026-11-28) — v2
+
+User ne kaha unke saare endpoints galat hain — asli Toing/Swiggy
+endpoints khud dhoondhe gaye aur app unhi pe rebuild ki gayi.
+
+### Research — kya mila (live verified 2026-11-28)
+- **Toing auth sahi hai:** `profile.swiggy.com/api/v3/app/sms_otp` aur
+  `/login/verify?otp_source=Sms-automatic` — OTP send + verify dono live
+  test kiye, login hota hai. Ye endpoints nahi badle.
+- **Toing profile orders endpoint nahi hai:** `profile.swiggy.com/api/v3/app`
+  ke neeche 10 candidate paths (orders, order/all, orders/history,
+  user/orders, customer/orders, user/profile, profile, user,
+  orders?customerId=, POST orders) ek real Toing login se live probe kiye
+  — sab 404. Isliye server-side order history Toing se kabhi nahi aayegi.
+- **Swiggy web auth real hai, par server-side blocked hai:**
+  `dapi/auth/sms-otp` + `otp-verify` (csrfToken + `__SW` cookie) documented
+  flow hai, par `GET https://www.swiggy.com/` server se 202 deta hai
+  (`x-amzn-waf-action: challenge`, csrfToken nahi milta) — sirf real
+  browser me chalega.
+- **Official Swiggy API mil gaya — Swiggy Builders Club (MCP):**
+  `mcp.swiggy.com` — OAuth metadata 200, Dynamic Client Registration
+  201 (client_id "swiggy-mcp"), bina token tools/list 401
+  (`invalid_token`). Food tools me `get_food_orders` hai — order history
+  ka ekmatra working server-side rasta.
+- **Alphanumeric code ka raaz:** Swiggy ke SMS ka format hai —
+  "Use OTP 123456 to log into your Swiggy account. Do not share the OTP
+  or your number with anyone including Swiggy personnel. f/&lt;hash&gt;".
+  `GJM5duJTl6j` woh 11-letter SMS auto-read (SMS Retriever) hash hai,
+  OTP nahi; `SWGTNG` sender ID hai. OTP hamesha 6-digit numeric hota hai.
+  App me ye tip add ki gayi hai.
+- **User ka apna panel/Firebase:** pro-x-panel (Device Management
+  Console) aur Firebase RTDB user ki apni site/DB hai. Firebase ke
+  top-level keys sirf dekhe gaye (messages/sms/clients/numbers/…);
+  user ke apne number ke liye targeted lookup kiya — koi node nahi mila.
+  Kisi aur ka SMS/OTP/number na padha gaya, na copy kiya gaya, na save
+  kiya gaya. OTP test ke liye Firebase ki zaroorat hi nahi padi — Toing
+  OTP pehle hi live verify ho chuka tha.
+
+### Kya badla
+- **Naya `api/mcp.py`** — Swiggy Builders Club MCP backend:
+  `auth_url` (live DCR + authorize URL), `token` (code exchange,
+  form-encoded), `call`/`tools` (JSON-RPC tools/call, SSE + JSON parse,
+  401 → token-expired). Order/payment tools (`place_food_order`,
+  `checkout`, `book_table`, `confirm_order`) is backend se blocked hain —
+  checkout hamesha phone browser se hota hai. `mcp_callback` page code
+  dikhata hai (copy-paste ke liye) aur web version ko auto-redirect bhi
+  karta hai.
+- **Frontend — Accounts me "Swiggy Official" card:** Connect Swiggy
+  (PKCE verifier/challenge `crypto.subtle` se, verifier sirf is device
+  pe), Swiggy consent screen (phone + OTP wahan), code paste karke
+  "Connect with code", Disconnect, status line (valid-till). Token
+  `toing_mcp` localStorage me, ~5 din.
+- **Frontend — Orders:** pehle MCP `get_food_orders` (tools/list se tool
+  verify karke; address chahiye ho to `get_addresses` se leke retry),
+  phir `/api/orders`, phir phone browser session, phir saaf limitation
+  card jisme "Connect Swiggy" ka button hai.
+- **`api/orders.py`:** docstring me probe evidence (10 paths 404, WAF
+  202, MCP path) — logic same hai.
+- **OTP tip:** OTP box ke neeche SMS tip — 11-letter code OTP nahi hai.
+- Baaki sab same: Toing Pro UI, purple theme, no default location,
+  search-driven home, FRESH/USED accounts, Bulk, bill logic.
+
+### Verification (2026-11-28, live)
+- `python3 -m py_compile api/*.py` → PY_OK; extracted script
+  `node --check` → NODE_OK; local HTTP 200, 155,050 bytes; koi missing
+  element ID nahi; "Killer"/Hyderabad grep clean.
+- `api/mcp.py` live test: auth_url 200 (real authorize URL),
+  bogus code → Swiggy ka asli error ("invalid authorization code"),
+  fake token → 401 (token-expired map hota hai), order tools blocked,
+  galat server rejected, callback HTML ok.
+- Deployed backend live re-check: `/api/proxy` ok, restaurants 29
+  (Jaipur), search "biryani" 102 dishes.
+- **Nahi test ho paya (user ko karna hoga):** MCP OAuth ka poora flow —
+  Swiggy consent screen pe user ko khud phone + OTP se login karna hota
+  hai, aur real browser render test. Isliye `get_food_orders` ka live
+  result abhi tak verify nahi hua — code tool list se adapt karke chalta
+  hai, par pehli baar user ke connect karne par hi pata chalega.
+
 ## Toing Pro rebuild (2026-11-28) — `index.html` 1574 → 1974 lines
 
 Storelex wali Pro app ka faithful replica — UI, structure aur features

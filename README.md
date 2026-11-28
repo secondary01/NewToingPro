@@ -62,8 +62,19 @@ structure aur features replicate kiye gaye hain.
 - **Orders** — do tabs: "This Account" aur "Last 1 Hour" (count badge;
   yahan se place kiye gaye orders 60 minutes tak dikhte hain). Khaali hone
   par "No Orders Found" + Refresh. Account active ho to login nahi manga
-  jata. Order history `/api/orders` se aati hai — uski limitation neeche
-  "Honest limits" me saaf likhi hai.
+  jata. Order history pehle **Swiggy Official (Builders Club MCP)**
+  se aati hai — `get_food_orders` tool; nahi ho to `/api/orders` aur
+  phone browser ka Swiggy session try hote hain.
+- **Swiggy Official (Builders Club)** — Accounts me "Swiggy Official"
+  card: Swiggy ka official API (OAuth 2.1 + PKCE, `mcp.swiggy.com`).
+  "Connect Swiggy" dabate hi Swiggy ki apni consent screen khulti hai —
+  wahan phone + OTP se login karein, phir code copy karke app me paste
+  karein. Token sirf is device pe save hota hai (~5 din valid). Yehi
+  connection asli order history deta hai; order/payment tools is backend
+  se blocked hain — checkout hamesha phone browser se hota hai.
+- **OTP SMS tip** — Swiggy ke SMS me 6-digit OTP ke saath ek 11-letter
+  code bhi hota hai (jaise `GJM5duJTl6j`) — woh OTP **nahi** hai, woh SMS
+  auto-read code hai. Sirf 6-digit number daalein.
 - **Bulk** — "Bulk Claim" (refer ₹50 free cash, ₹50 per account;
   claimable count asli account state se) aur "Bulk Order" (10 max at
   once; fresh-account count). Dono ke wizards selection UI dete hain;
@@ -109,17 +120,41 @@ structure aur features replicate kiye gaye hain.
   karein → cart me add karein → address + receiver details bharein →
   Pay Now → checkout prepare → Confirm.
 
+## Real endpoints (verified live 2026-11-28)
+
+| Kaam | Endpoint | Evidence |
+|---|---|---|
+| Toing OTP send | `GET profile.swiggy.com/api/v3/app/sms_otp?mobile=` (Toing app headers) | OTP send ok (2 baar); 3rd baar Toing rate limit |
+| Toing OTP verify | `POST profile.swiggy.com/api/v3/app/login/verify?otp_source=Sms-automatic` | OTP verify ok, registered true |
+| Toing signup | `POST profile.swiggy.com/api/v3/app/signup` | Naye account ke liye use hota hai |
+| Restaurants | `GET swiggy.com/dapi/restaurants/list/v5` | Live: 29 restaurants (Jaipur) |
+| Search | `GET swiggy.com/dapi/restaurants/search/v3` | Live: 102 dishes (biryani) |
+| Suggest | `GET swiggy.com/dapi/restaurants/search/suggest` | Live, working |
+| Menu | `GET swiggy.com/dapi/menu/pl` (browser) / `menu_search` fallback | WAF 202 server-side; browser fallback working |
+| Order history (web) | `GET swiggy.com/dapi/order/all` | **Session expired** — Toing login Swiggy web session nahi hai (2 real logins se verified) |
+| Order history (official) | `POST mcp.swiggy.com/food` — `get_food_orders` (OAuth 2.1 + PKCE) | OAuth metadata 200, DCR 201, unauthenticated call 401 — user ko Swiggy consent screen pe login karke connect karna hota hai |
+| Toing profile orders | `profile.swiggy.com/api/v3/app/orders` etc. | **Nahi hai** — 10 candidate paths live probe kiye, sab 404 |
+| Swiggy web OTP | `dapi/auth/sms-otp` + `otp-verify` (csrfToken + `__SW` cookie) | Real aur documented, par server-side AWS WAF 202 challenge — sirf real browser me chalega |
+
 ## Honest limits
 
 - **Orders history:** Toing login `profile.swiggy.com` se OTP verify hota
   hai — login sahi hai aur kaam karta hai. Par Swiggy ki order-history
   API (`/dapi/order/all`) ko Swiggy website ka session chahiye, jo Toing
   login se server ko nahi milta, isliye woh "session expired" bolti hai.
-  Codebase/docs me Toing ka koi profile orders endpoint nahi hai.
-  Dobara OTP login karne se ye theek nahi hoga — wahi Toing session phir
-  milega. App pehle phone browser ka apna Swiggy session try karti hai,
-  phir limitation saaf batati hai. Is app se place kiye gaye orders
+  Toing ka order-history ke liye koi apna endpoint bhi nahi hai — 10
+  candidate paths live probe kiye, sab 404 mile. Dobara OTP login karne
+  se ye theek nahi hoga — wahi Toing session phir milega. **Asli fix:**
+  Accounts → **Swiggy Official** se Connect karein — Swiggy ke official
+  Builders Club API (`get_food_orders`) se real history aati hai. Uske
+  bina app phone browser ka apna Swiggy session try karti hai, phir
+  limitation saaf batati hai. Is app se place kiye gaye orders
   "Last 1 Hour" tab aur Payment Pending me dikhte hain.
+- **Swiggy Official connect:** iske liye user ko khud Swiggy ki consent
+  screen pe phone + OTP se login karna hota hai (browser me). Token
+  ~5 din valid rehta hai, refresh token v1 me nahi milta — expire hone
+  par dobara Connect karna hota hai. MCP se order placement/payment
+  nahi hota — checkout hamesha phone browser se hota hai.
 - **Bulk Claim:** refer cash claim karne ka koi backend endpoint nahi hai,
   isliye Bulk Claim sirf selection UI hai — claim wahan se complete nahi
   hota aur koi fake success nahi dikhaya jata. Refer Cash ₹50 har account

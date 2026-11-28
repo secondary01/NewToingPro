@@ -205,6 +205,7 @@ html[data-theme="dark"]{--bg1:#0f0a2e;--bg2:#17103a;--paper:#1e1445;--ink:#f3f0f
         <label class="fl" id="otpLbl">Enter 6 digit OTP</label>
         <div class="row"><input type="number" id="otpVal" placeholder="Enter 6 digit OTP" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6"><button class="btn btn-gold" id="verifyOtpBtn" onclick="verifyOtp()">Verify &amp; Login</button></div>
         <p class="muted" id="otpMsg"></p>
+        <p class="muted">SMS tip: Swiggy ke SMS me 6-digit OTP ke saath ek 11-letter code bhi hota hai (jaise GJM5duJTl6j) — woh OTP <b>nahi</b> hai, woh SMS auto-read code hai. Sirf 6-digit number daalein.</p>
         <div class="row" style="margin-top:8px;flex-wrap:wrap">
           <button class="mini btn-ghost" onclick="manualOtp()">Enter OTP manually</button>
           <button class="mini btn-ghost" onclick="copyLoginUrl()">Copy Login URL</button>
@@ -217,6 +218,21 @@ html[data-theme="dark"]{--bg1:#0f0a2e;--bg2:#17103a;--paper:#1e1445;--ink:#f3f0f
       <div class="row" style="margin-top:10px"><button class="btn btn-green grow" onclick="loginJson()">Login Via JSON</button></div>
       <p class="muted" id="jsonMsg"></p>
       <p class="muted">Sirf 5 fields chahiye — mobile, token, sid, tid, deviceId. Naam aur customerId tid/token se khud nikal liye jate hain; customerId "0" wala session accept nahi hota.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <b style="font-size:16px">⚡ Swiggy Official (Builders Club)</b>
+    <p class="muted">Swiggy ka official API login — asli order history ke liye chahiye. Toing login se order history nahi milti (Swiggy session alag hota hai), isliye ye connection Orders tab ko real history deta hai. Token sirf is device pe save hota hai, ~5 din valid rehta hai.</p>
+    <p class="muted" id="mcpStatus">Not connected</p>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn btn-green" id="mcpConnectBtn" onclick="connectMcp()">Connect Swiggy</button>
+      <button class="mini btn-ghost" onclick="disconnectMcp()">Disconnect</button>
+    </div>
+    <div id="mcpCodeBox" style="display:none;margin-top:10px">
+      <label class="fl">Paste the code from Swiggy's page</label>
+      <div class="row"><input type="text" id="mcpCodeIn" placeholder="Paste code here" autocomplete="off"><button class="btn btn-gold" onclick="exchangeMcpCode()">Connect with code</button></div>
+      <p class="muted" id="mcpMsg"></p>
     </div>
   </div>
 
@@ -842,6 +858,177 @@ async function verifyOtp(){
     }
   }catch(e){ toast('❌ Backend se connect nahi ho paya — Bulk → Backend URL check karein'); }
   btn.disabled = false; btn.textContent = 'Verify & Login';
+}
+/* ================= Swiggy Official (Builders Club MCP) =================
+   Official Swiggy API: OAuth 2.1 + PKCE, mcp.swiggy.com. Verified live
+   2026-11-28: OAuth metadata 200, Dynamic Client Registration 201
+   (client_id "swiggy-mcp"), unauthenticated tools/list -> 401. The
+   token lives ONLY in this device's localStorage (toing_mcp), ~5 days.
+   Order history comes from the official get_food_orders tool — the only
+   working server-side path, because a Toing login is not a Swiggy web
+   session and no Toing profile orders endpoint exists (10 candidates
+   probed, all 404). */
+function mcpToken(){ return loadLS('toing_mcp', null); }
+function mcpTokenValid(){
+  var t = mcpToken();
+  if(!t || !t.accessToken) return false;
+  if(t.expiresAt && Date.now() > t.expiresAt) return false;
+  return true;
+}
+function renderMcpStatus(){
+  var el = $('mcpStatus'); if(!el) return;
+  var t = mcpToken();
+  if(mcpTokenValid()){
+    var until = t.expiresAt ? new Date(t.expiresAt).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'unknown';
+    el.textContent = '✅ Connected — valid till ' + until + '. Order history ab official Swiggy API se aayegi.';
+    el.style.color = 'var(--ok)';
+  } else if(t && t.accessToken){
+    el.textContent = '⚠️ Connection expire ho gaya — dobara Connect karein.';
+    el.style.color = 'var(--red)';
+  } else {
+    el.textContent = 'Not connected';
+    el.style.color = '';
+  }
+}
+function b64url(buf){
+  var s = btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function randB64url(n){
+  var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a.buffer);
+}
+async function mcpPkce(){
+  var verifier = randB64url(32);
+  var digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return {verifier: verifier, challenge: b64url(digest)};
+}
+async function connectMcp(){
+  var btn = $('mcpConnectBtn'); if(btn){ btn.disabled = true; btn.textContent = 'Connecting…'; }
+  try{
+    if(!window.crypto || !crypto.subtle){ toast('❌ Is browser me secure PKCE nahi chal raha — Telegram app update karein'); return; }
+    var pk = await mcpPkce();
+    var st = randB64url(16);
+    saveLS('toing_mcp_pkce', {verifier: pk.verifier, state: st, at: Date.now()});
+    var r = await api('/api/mcp_auth_url', {method:'POST', body:{action:'auth_url', codeChallenge: pk.challenge, state: st}});
+    var d = r.data || {};
+    if(!d.ok || !d.authorizeUrl){ toast('❌ ' + (d.error || 'Swiggy connect nahi ho paya')); return; }
+    $('mcpCodeBox').style.display = 'block';
+    toast('Swiggy ki login page khul rahi hai — wahan phone + OTP se login karein, phir code yahan paste karein');
+    try{
+      if(window.Telegram && Telegram.WebApp && Telegram.WebApp.openLink){ Telegram.WebApp.openLink(d.authorizeUrl); }
+      else { window.open(d.authorizeUrl, '_blank'); }
+    }catch(e){ window.open(d.authorizeUrl, '_blank'); }
+  }catch(e){ toast('❌ Connect nahi ho paya — dobara try karein'); }
+  if(btn){ btn.disabled = false; btn.textContent = 'Connect Swiggy'; }
+}
+async function exchangeMcpCode(code){
+  var c = (code || $('mcpCodeIn').value || '').trim();
+  var pk = loadLS('toing_mcp_pkce', null);
+  var msg = $('mcpMsg');
+  if(!c){ if(msg) msg.textContent = '❌ Code paste karein — Swiggy page se copy karke layein.'; return; }
+  if(!pk || !pk.verifier){ if(msg) msg.textContent = '❌ Connect session nahi mila — pehle Connect Swiggy dabayein.'; return; }
+  if(msg) msg.textContent = 'Exchanging code…';
+  try{
+    var r = await api('/api/mcp_token', {method:'POST', body:{action:'token', code: c, codeVerifier: pk.verifier}});
+    var d = r.data || {};
+    if(d.ok && d.accessToken){
+      var exp = d.expiresIn ? Date.now() + (parseInt(d.expiresIn, 10) * 1000) : Date.now() + 5*24*3600*1000;
+      saveLS('toing_mcp', {accessToken: d.accessToken, expiresAt: exp, connectedAt: Date.now()});
+      try{ localStorage.removeItem('toing_mcp_pkce'); }catch(e){}
+      if(msg) msg.textContent = '';
+      $('mcpCodeBox').style.display = 'none';
+      renderMcpStatus();
+      toast('✅ Swiggy connected — order history ab official API se aayegi');
+      if(state.tab === 'orders') loadOrders();
+    } else {
+      if(msg) msg.textContent = '❌ ' + (d.error || 'Token exchange fail — code expire ho gaya ho to dobara Connect karein.');
+      toast('❌ ' + (d.error || 'Token exchange fail'));
+    }
+  }catch(e){ if(msg) msg.textContent = '❌ Backend se connect nahi ho paya.'; }
+}
+function disconnectMcp(){
+  try{ localStorage.removeItem('toing_mcp'); localStorage.removeItem('toing_mcp_pkce'); }catch(e){}
+  renderMcpStatus();
+  toast('Swiggy disconnected');
+}
+async function mcpCall(tool, args, server){
+  var t = mcpToken();
+  if(!t || !t.accessToken) return {ok:false, error:'not_connected'};
+  var r = await api('/api/mcp_call', {method:'POST', body:{action:'call', server: server || 'food', tool: tool, arguments: args || {}, accessToken: t.accessToken}});
+  var d = r.data || {};
+  if(r.status === 401 || d.error === 'swiggy_token_expired'){
+    try{ localStorage.removeItem('toing_mcp'); }catch(e){}
+    renderMcpStatus();
+    return {ok:false, error:'swiggy_token_expired'};
+  }
+  return d;
+}
+function mcpFindOrders(result){
+  /* get_food_orders structuredContent shape is Swiggy-side; parse
+     defensively — orders list kahi bhi ho, nikaal lein. */
+  if(!result) return null;
+  var sc = result.structuredContent || result;
+  var lists = [];
+  if(Array.isArray(sc)) lists.push(sc);
+  if(sc && Array.isArray(sc.orders)) lists.push(sc.orders);
+  if(sc && Array.isArray(sc.orderList)) lists.push(sc.orderList);
+  if(sc && sc.data && Array.isArray(sc.data.orders)) lists.push(sc.data.orders);
+  if(sc && sc.data && Array.isArray(sc.data)) lists.push(sc.data);
+  for(var i=0;i<lists.length;i++){
+    if(lists[i].length) return lists[i];
+  }
+  return [];
+}
+function mcpNormOrder(o){
+  var rest = o.restaurant || o.restaurantInfo || {};
+  var total = o.totalAmount || o.orderTotal || o.total || o.amount || 0;
+  try{ total = parseFloat(total) > 1000 ? Math.round(parseFloat(total))/100 : Math.round(parseFloat(total)*100)/100; }catch(e){ total = 0; }
+  var items = o.items || o.orderItems || o.itemList || [];
+  var txt = Array.isArray(items) ? items.slice(0,8).map(function(it){ return (it.name||it.title||'') + ' x' + (it.quantity||it.qty||1); }).join(', ') : String(items||'');
+  return {id: String(o.orderId || o.order_id || o.id || ''), restaurant: typeof rest === 'string' ? rest : (rest.name || o.restaurantName || ''), items: txt, total: total, status: String(o.status || o.orderStatus || ''), when: String(o.orderTime || o.order_time || o.createdAt || o.time || ''), payment: String(o.paymentMethod || o.payment_method || '')};
+}
+async function mcpListTools(server){
+  var t = mcpToken();
+  if(!t || !t.accessToken) return {ok:false, error:'not_connected'};
+  var r = await api('/api/mcp_call', {method:'POST', body:{action:'tools', server: server || 'food', accessToken: t.accessToken}});
+  var d = r.data || {};
+  if(r.status === 401 || d.error === 'swiggy_token_expired'){
+    try{ localStorage.removeItem('toing_mcp'); }catch(e){}
+    renderMcpStatus();
+    return {ok:false, error:'swiggy_token_expired'};
+  }
+  return d;
+}
+async function fetchMcpOrders(){
+  /* Official get_food_orders. Tool list pehle check karte hain taaki
+     tool ka exact naam/params Swiggy se hi milein — guess nahi karte. */
+  try{
+    var lt = await mcpListTools('food');
+    var tools = null;
+    if(lt && lt.ok && lt.result){
+      tools = (lt.result.tools || (lt.result.structuredContent && lt.result.structuredContent.tools)) || null;
+    }
+    var hasOrders = false;
+    if(tools){ for(var i=0;i<tools.length;i++){ if(tools[i].name === 'get_food_orders'){ hasOrders = true; break; } } }
+    if(tools && !hasOrders) return {ok:false, error:'tool_missing'};
+    var res = await mcpCall('get_food_orders', {});
+    if(!res || !res.ok){
+      var msg = String((res && (res.error || res.message)) || '');
+      if(/address/i.test(msg)){
+        var addr = await mcpCall('get_addresses', {});
+        var list = mcpFindOrders(addr && addr.result);
+        var first = list && list[0];
+        var aid = first && (first.addressId || first.id || first.address_id);
+        if(aid){
+          res = await mcpCall('get_food_orders', {addressId: aid});
+        }
+      }
+      if(!res || !res.ok) return {ok:false, error: (res && (res.error || res.message)) || 'mcp_failed'};
+    }
+    var raw = mcpFindOrders(res.result);
+    if(raw === null) return {ok:false, error:'mcp_failed'};
+    return {ok:true, orders: raw.map(mcpNormOrder).filter(function(o){ return o.id; })};
+  }catch(e){ return {ok:false, error:'mcp_failed'}; }
 }
 function loginJson(){
   var raw = $('jsonIn').value.trim(), msg = $('jsonMsg');
@@ -1551,6 +1738,24 @@ async function loadOrders(){
   }).join('') : '';
   $('orderList').innerHTML = pendHtml + '<div class="card muted"><span class="spin"></span> Toing se orders load ho rahe hain…</div>';
   try{
+    /* 1) Official Swiggy API (Builders Club MCP) — order history ka
+       ekmatra working server-side rasta. Toing login se dapi/order/all
+       session_expired deta hai; MCP token se get_food_orders chalta hai. */
+    if(mcpTokenValid()){
+      var mcp = await fetchMcpOrders();
+      if(mcp.ok){
+        state.ordersCache = mcp.orders || [];
+        state._pendHtml = pendHtml;
+        renderOrdersFromCache();
+        renderStats();
+        return;
+      }
+      if(mcp.error === 'swiggy_token_expired'){
+        $('orderList').innerHTML = pendHtml + '<div class="alert">⚠️ Swiggy connection expire ho gaya — Accounts → Swiggy Official se dobara Connect karein.</div>';
+        return;
+      }
+      /* MCP fail hua to neeche wale raste try karte hain. */
+    }
     var r = await api('/api/orders', {method:'POST', body:{login: act}});
     var d = r.data || {};
     if(d.ok){
@@ -1570,7 +1775,7 @@ async function loadOrders(){
         toast('Phone browser session se orders mile ✓');
       } else {
         $('orderList').innerHTML = pendHtml + '<div class="alert">⚠️ Order history is waqt nahi mil rahi.</div>'
-        + '<div class="card"><b>Ye kyun hua — saaf baat:</b><p class="muted">Aapka login Toing app ka hai (profile.swiggy.com se OTP verify hua tha — login sahi hai). Swiggy ki order-history API ko Swiggy website ka session chahiye, jo Toing login se server ko nahi milta. Isliye server ne "session expired" bola. <b>Dobara OTP login karne se ye theek nahi hoga</b> — wahi Toing session phir milega.</p><p class="muted">Is app se place kiye gaye orders "Last 1 Hour" tab aur Payment Pending me dikhenge. Puraane orders dekhne ke liye Swiggy/Toing app ya website kholein.</p><div class="row" style="margin-top:10px"><button class="btn btn-ghost" onclick="loadOrders()">↻ Dobara try karein</button><button class="btn btn-ghost" onclick="setOrdersTab(\'hour\')">Last 1 Hour dekhein</button></div></div>';
+        + '<div class="card"><b>Ye kyun hua — saaf baat:</b><p class="muted">Aapka login Toing app ka hai (profile.swiggy.com se OTP verify hua tha — login sahi hai). Swiggy ki order-history API ko Swiggy website ka session chahiye, jo Toing login se server ko nahi milta. Isliye server ne "session expired" bola. <b>Dobara OTP login karne se ye theek nahi hoga</b> — wahi Toing session phir milega. Toing ka order-history ke liye koi apna endpoint bhi nahi hai (10 raaste check kiye, sab 404).</p><p class="muted"><b>Asli fix:</b> Accounts → <b>Swiggy Official</b> se Connect karein — Swiggy ke official API se real order history aati hai. Tab tak is app se place kiye gaye orders "Last 1 Hour" tab aur Payment Pending me dikhenge.</p><div class="row" style="margin-top:10px"><button class="btn btn-green" onclick="go(\'accounts\')">Connect Swiggy →</button><button class="btn btn-ghost" onclick="loadOrders()">↻ Dobara try karein</button><button class="btn btn-ghost" onclick="setOrdersTab(\'hour\')">Last 1 Hour dekhein</button></div></div>';
       }
     } else {
       $('orderList').innerHTML = pendHtml + '<div class="alert">❌ Orders nahi mile: ' + esc(d.message || d.error || ('HTTP ' + r.status)) + '</div>';
@@ -1964,7 +2169,17 @@ function removeProxy(){
 function renderAll(){ renderAccounts(); renderAddresses(); renderCart(); renderStats(); renderBulkCounts(); }
 $('apiBaseIn').value = apiBase();
 loadProxyStatus();
-initTheme(); renderPopular(); renderRecent(); renderAll(); renderSearchView();
+initTheme(); renderPopular(); renderRecent(); renderAll(); renderSearchView(); renderMcpStatus();
+try{
+  var mcpQ = new URLSearchParams(location.search);
+  var mcpCode = mcpQ.get('mcp_code');
+  if(mcpCode){
+    $('mcpCodeBox').style.display = 'block';
+    $('mcpCodeIn').value = mcpCode;
+    exchangeMcpCode(mcpCode);
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+}catch(e){}
 setTimeout(function(){ var s = $('splash'); if(s) s.classList.add('hide'); }, 900);
 
 </script>
