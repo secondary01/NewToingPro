@@ -13,6 +13,7 @@ challenge on stateful endpoints (menu/pl, cart, checkout still return 202)
 — it only makes traffic look like a real browser. Menu/checkout still run
 in the phone's browser context; this change does not alter that."""
 import base64
+import hashlib
 import json
 import os
 import random
@@ -71,7 +72,22 @@ def random_user_name():
     return "%s %s" % (random.choice(_RANDOM_FIRST), random.choice(_RANDOM_LAST))
 
 
-def new_device_id():
+def new_device_id(mobile=None):
+    """Device id for a Toing session — STABLE per mobile number.
+
+    The real Toing app runs on one phone, so it has ONE deviceId per
+    account: the same swuid/deviceid/deviceId headers, the same
+    version-code / manufacturer / model (toing_headers picks the device
+    deterministically from the deviceId), and the same cookies, on
+    every send, verify, signup and later call. A fresh random id on
+    every otp_send made each attempt look like a brand-new phone, so
+    the server could not tie verify to send. Deriving it from the
+    mobile (SHA-256, first 16 hex chars — same 16-hex shape as before)
+    keeps one number on one device forever, while a call with no
+    mobile still gets a random id, as before.
+    """
+    if mobile:
+        return hashlib.sha256(str(mobile).strip().encode()).hexdigest()[:16]
     return "".join(random.choices("0123456789abcdef", k=16))
 
 

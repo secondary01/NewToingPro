@@ -30,6 +30,15 @@ chahiye wahan laga do taaki server se sahi baat ho sake.
   headers, tid/sid/deviceId/token headers, AUR wahi session cookies.
 - Token-less success (code 0 + tid) ab fail nahi hota — signup flow
   chal kar naya account banata hai.
+- **DeviceId ab stable hai (2026-11-28):** pehle har `otp_send` ek
+  naya random deviceId banata tha — har attempt server ko naya phone
+  lagta tha, isliye send aur verify ka device match nahi karta tha.
+  Ab deviceId mobile se derive hota hai (SHA-256, pehle 16 hex) — ek
+  number ka hamesha ek hi deviceId, ek hi device (Pixel/Samsung/
+  OnePlus/Xiaomi, `toing_headers` se), ek hi swuid/deviceid aur wahi
+  cookies har call me. Login JSON me bhi wahi deviceId save hota hai,
+  isliye baad ke calls (Orders cookies wagera) bhi usi device se
+  jaate hain.
 - Baaki endpoints unchanged: restaurants/search/suggest/menu Swiggy
   dapi pe browser User-Agent se hi chalte hain (public data, login
   cookies ki zaroorat nahi), Orders dapi pe pehle se cookies bhejta tha.

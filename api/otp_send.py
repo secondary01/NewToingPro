@@ -21,7 +21,7 @@ def handle(body, proxy_override=None):
     if not mobile:
         return 400, {"ok": False,
                      "error": "Sahi 10-digit mobile number daalein (6-9 se shuru hona chahiye)"}
-    device_id = new_device_id()
+    device_id = new_device_id(mobile)
     url = "%s/sms_otp?mobile=%s" % (TOING_BASE_URL, mobile)
     status, data, raw, resp_hdrs = http_json("GET", url, headers=toing_headers(device_id), timeout=20,
                                              proxy_override=proxy_override)
