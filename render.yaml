@@ -1,0 +1,24 @@
+# Render Blueprint for the Toing Mini App (alternative to Vercel).
+# Deploy: Render dashboard -> New -> Blueprint -> connect GitHub repo
+# secondary01/NewToingPro -> Apply. Or: New -> Web Service -> pick the
+# repo -> Runtime Python, Build `pip install -r requirements.txt`,
+# Start `python server.py` (same as below).
+# NOTE: set TOING_PROXY / TOING_PROXIES in the Render dashboard
+# (Environment tab) to the same proxy values Vercel uses, if you want
+# the proxy pool. Without them the backend calls Swiggy direct, which
+# works for most endpoints.
+services:
+  - type: web
+    name: toing-orderbot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/proxy
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: TOING_PROXY
+        sync: false
+      - key: TOING_PROXIES
+        sync: false

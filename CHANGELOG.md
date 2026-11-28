@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## Render deploy (2026-11-28) — v2.3
+
+Vercel redeploy user ke token/login ke bina nahi ho paya, isliye Render
+par deploy karne ka rasta banaya gaya:
+- Naya `server.py` (repo root): plain-Python web service jo wahi
+  `api/*.py` handle() functions chalata hai jo Vercel use karta hai —
+  koi API logic duplicate nahi, koi api file Render ke liye change nahi.
+  Routes: `/` → index.html, GET restaurants/search/suggest/menu/
+  menu_search, POST otp_send/otp_verify/orders/checkout_prepare/geocode/
+  mcp, GET /api/proxy, /api/fk, /api/mcp_callback.
+- Naya `render.yaml` Blueprint: Web Service, Python, free plan,
+  build `pip install -r requirements.txt`, start `python server.py`,
+  health check `/api/proxy`. TOING_PROXY/TOING_PROXIES Render dashboard
+  me set karne hain (Vercel wale values) — bina proxy ke bhi direct
+  route se kaam chalta hai.
+- `index.html`: `onrender.com` host pe bhi same-origin backend use hoga
+  (pehle sirf `vercel.app` pe tha).
+- Local test: server.py chalakar `/` 200 (157,909 bytes), `/api/proxy`
+  ok, Jaipur restaurants 32 (direct route, bina proxy), otp_send
+  validation sahi, mcp_callback + unknown endpoint sahi.
+- Deploy: Render dashboard → New → Blueprint → repo
+  `secondary01/NewToingPro` → Apply. Free plan pe pehla build 2-4 min.
+
 ## Orders: is app se place kiye orders "This Account" me (2026-11-28) — v2.2
 
 Storelex ke JS ko padhkar pata chala uske Orders kahan se aate hain:

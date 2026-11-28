@@ -495,7 +495,7 @@ function apiBase(){
     var saved = localStorage.getItem('toing_api_base');
     if(saved) return saved.replace(/\/+$/,'');
   }catch(e){}
-  if(location.hostname.indexOf('vercel.app') > -1) return '';
+  if(location.hostname.indexOf('vercel.app') > -1 || location.hostname.indexOf('onrender.com') > -1) return '';
   return DEFAULT_API_BASE;
 }
 function apiUrl(path){ return apiBase() + path; }
