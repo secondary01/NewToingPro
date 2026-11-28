@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## Toing User-Agent + cookies fix (2026-11-28) — v2.1
+
+User ne kaha Toing ko jo User-Agent aur cookies chahiye, wo jahan-jahan
+chahiye wahan laga do taaki server se sahi baat ho sake.
+
+### Kya galat tha (audit 2026-11-28)
+- `otp_send` Toing ka `sms_otp` call karta tha, par uske response ke
+  `Set-Cookie` headers ko phenk deta tha — verify step ko wo cookies
+  kabhi milti hi nahi thi.
+- `otp_verify` / `signup` / fresh-OTP calls me koi `Cookie` header hi
+  nahi bheja jata tha — sirf tid/sid/deviceId headers. Server ke liye
+  ye alag device jaisa lagta tha.
+- Naye number pe verify `statusCode 0 ("done successfully")` ke saath
+  token ke bina tid deta hai (pre-registration session) — backend usko
+  turant fail kar deta tha, signup tak pahunchta hi nahi tha. Isi liye
+  ek naye number ka OTP sahi hone par bhi login nahi hua.
+
+### Fix
+- `_lib.py` me do naye helpers: `extract_session_cookies()` (Set-Cookie
+  se name=value nikalta hai) aur `toing_session_cookies()` (tid, token,
+  `_sid`, `_device_id`, deviceId/swuid + pehle ki cookies, duplicate
+  hata kar ek `Cookie` header banata hai).
+- `otp_send` ab session cookies return karta hai (`cookies` field);
+  frontend (`index.html`) use `otpSession` me save karke `otp_verify`
+  ko bhejta hai, round-2 me bhi.
+- `otp_verify`, `signup` aur fresh-OTP — teeno ab poori Toing identity
+  bhejte hain: Toing-Android User-Agent + version/manufacturer/model
+  headers, tid/sid/deviceId/token headers, AUR wahi session cookies.
+- Token-less success (code 0 + tid) ab fail nahi hota — signup flow
+  chal kar naya account banata hai.
+- Baaki endpoints unchanged: restaurants/search/suggest/menu Swiggy
+  dapi pe browser User-Agent se hi chalte hain (public data, login
+  cookies ki zaroorat nahi), Orders dapi pe pehle se cookies bhejta tha.
+
+### Verify
+- `python3 -m py_compile api/*.py` PY_OK, extracted script `node --check`
+  NODE_OK, cookie helpers unit-tested (extract + dedupe sahi).
+- Live: `/api/proxy` ok, Jaipur restaurants 24 (live check).
+- OTP wala full test abhi nahi ho paya — is number pe Toing rate limit
+  laga hai ("too many OTP requests, try after a few hours"), kuch ghante
+  baad dobara OTP bhejkar verify karna hai.
+
 ## Real endpoints + Swiggy Official connect (2026-11-28) — v2
 
 User ne kaha unke saare endpoints galat hain — asli Toing/Swiggy

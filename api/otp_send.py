@@ -11,9 +11,9 @@ import sys
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(__file__))
-from _lib import (TOING_BASE_URL, http_json, new_device_id,
-                  proxy_override_from_headers, read_json_body, send_json,
-                  toing_headers, valid_mobile)
+from _lib import (TOING_BASE_URL, extract_session_cookies, http_json,
+                  new_device_id, proxy_override_from_headers, read_json_body,
+                  send_json, toing_headers, valid_mobile)
 
 
 def handle(body, proxy_override=None):
@@ -23,8 +23,11 @@ def handle(body, proxy_override=None):
                      "error": "Sahi 10-digit mobile number daalein (6-9 se shuru hona chahiye)"}
     device_id = new_device_id()
     url = "%s/sms_otp?mobile=%s" % (TOING_BASE_URL, mobile)
-    status, data, raw, _hdrs = http_json("GET", url, headers=toing_headers(device_id), timeout=20,
-                                        proxy_override=proxy_override)
+    status, data, raw, resp_hdrs = http_json("GET", url, headers=toing_headers(device_id), timeout=20,
+                                             proxy_override=proxy_override)
+    # Toing sets session cookies on sms_otp — keep them and hand them to
+    # the verify step, otherwise verify looks like a different device.
+    session_cookies = extract_session_cookies(resp_hdrs)
     if status is None:
         return 502, {"ok": False,
                      "error": "Toing auth server tak request nahi pahunchi: %s" % raw[:120]}
@@ -39,7 +42,8 @@ def handle(body, proxy_override=None):
     tid = str(data.get("tid") or inner.get("tid") or "")
     sid = str(data.get("sid") or inner.get("sid") or "")
     return 200, {"ok": True, "message": "OTP bhej diya gaya +91 %s pe" % mobile,
-                 "mobile": mobile, "tid": tid, "sid": sid, "deviceId": device_id}
+                 "mobile": mobile, "tid": tid, "sid": sid, "deviceId": device_id,
+                 "cookies": session_cookies}
 
 
 class handler(BaseHTTPRequestHandler):

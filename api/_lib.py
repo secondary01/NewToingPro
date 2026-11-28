@@ -358,6 +358,89 @@ def toing_headers(device_id, dev=None):
     }
 
 
+def extract_session_cookies(resp_headers):
+    """Pull name=value pairs out of Set-Cookie response headers.
+
+    Toing/Swiggy set session cookies on sms_otp / login calls; dropping
+    them (as otp_send used to do) breaks the next call in the same
+    session, because verify/signup then look like a different device.
+    Returns a "a=b; c=d" string, or "" when nothing was set. Only the
+    cookie name/value is kept — attributes (Path, Expires, HttpOnly…)
+    are stripped, and values are never logged by callers.
+    """
+    if not resp_headers:
+        return ""
+    raw_list = []
+    try:
+        items = resp_headers.items() if hasattr(resp_headers, "items") else []
+        for k, v in items:
+            if str(k).lower() != "set-cookie":
+                continue
+            if isinstance(v, (list, tuple)):
+                raw_list.extend(str(x) for x in v)
+            else:
+                raw_list.append(str(v))
+    except Exception:
+        return ""
+    pairs = {}
+    order = []
+    for raw in raw_list:
+        # One header can carry several cookies separated by commas, but
+        # cookie values themselves contain commas in Expires dates, so
+        # only split on ", " when the next chunk looks like name=value.
+        parts = re.split(r",\s*(?=[^;,=\s]+=)", raw)
+        for part in parts:
+            first = part.split(";", 1)[0].strip()
+            if "=" not in first:
+                continue
+            name, value = first.split("=", 1)
+            name, value = name.strip(), value.strip()
+            if not name or not value:
+                continue
+            if name not in pairs:
+                order.append(name)
+            pairs[name] = value
+    return "; ".join("%s=%s" % (n, pairs[n]) for n in order)
+
+
+def toing_session_cookies(tid="", sid="", token="", device_id="", extra=""):
+    """Cookie header for a Toing profile session.
+
+    Toing expects the same session identifiers as cookies that it
+    already carries as headers: tid, token, _sid, _device_id, plus the
+    device id itself (deviceId/swuid). `extra` is a cookie string
+    captured from an earlier Set-Cookie (e.g. sms_otp) — explicit
+    tid/token/sid values win over duplicates inside `extra`.
+    """
+    pairs = {}
+    order = []
+
+    def _add(name, value):
+        value = str(value or "").strip()
+        if not value:
+            return
+        if name not in pairs:
+            order.append(name)
+        pairs[name] = value
+
+    for chunk in str(extra or "").split(";"):
+        chunk = chunk.strip()
+        if "=" in chunk:
+            n, v = chunk.split("=", 1)
+            _add(n.strip(), v.strip())
+    _add("tid", tid)
+    if token:
+        _add("token", token)
+    if sid:
+        _add("_sid", sid)
+        _add("sid", sid)
+    if device_id:
+        _add("_device_id", device_id)
+        _add("deviceId", device_id)
+        _add("swuid", device_id)
+    return "; ".join("%s=%s" % (n, pairs[n]) for n in order)
+
+
 def _proxy_url():
     """Outbound proxy for Swiggy calls, when the admin set one.
     Env var TOING_PROXY, format http://user:pass@host:port (or

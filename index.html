@@ -821,7 +821,7 @@ async function sendOtp(){
   try{
     var r = await api('/api/otp_send', {method:'POST', body:{mobile:m}});
     if(r.data && r.data.ok){
-      state.otpSession = {mobile: m, tid: r.data.tid, sid: r.data.sid, deviceId: r.data.deviceId};
+      state.otpSession = {mobile: m, tid: r.data.tid, sid: r.data.sid, deviceId: r.data.deviceId, cookies: r.data.cookies || ''};
       $('otpBox').style.display = 'block';
       $('otpLbl').textContent = 'Enter 6 digit OTP';
       $('otpMsg').textContent = '';
@@ -839,7 +839,7 @@ async function verifyOtp(){
   if(!/^\d{6}$/.test(o)){ $('otpMsg').textContent = '❌ 6-digit numeric OTP daalein'; toast('Sahi 6-digit OTP daalein'); return; }
   var btn = $('verifyOtpBtn'); btn.disabled = true; btn.textContent = 'Verifying…';
   try{
-    var r = await api('/api/otp_verify', {method:'POST', body:{mobile: state.otpSession.mobile, otp: o, tid: state.otpSession.tid, sid: state.otpSession.sid, deviceId: state.otpSession.deviceId}});
+    var r = await api('/api/otp_verify', {method:'POST', body:{mobile: state.otpSession.mobile, otp: o, tid: state.otpSession.tid, sid: state.otpSession.sid, deviceId: state.otpSession.deviceId, cookies: state.otpSession.cookies || ''}});
     var d = r.data || {};
     if(d.ok && d.login){
       addAccountFromLogin(d.login);
@@ -847,7 +847,7 @@ async function verifyOtp(){
       state.otpSession = null;
       toast('Login ho gaya ✓ Account save ho gaya');
     } else if(d.round2){
-      state.otpSession = {mobile: d.mobile, tid: d.tid, sid: d.sid, deviceId: d.deviceId};
+      state.otpSession = {mobile: d.mobile, tid: d.tid, sid: d.sid, deviceId: d.deviceId, cookies: d.cookies || state.otpSession.cookies || ''};
       $('otpLbl').textContent = 'Enter 6 digit OTP (doosra OTP)';
       $('otpMsg').textContent = d.error || '';
       $('otpVal').value = '';
