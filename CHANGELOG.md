@@ -30,6 +30,18 @@ chahiye wahan laga do taaki server se sahi baat ho sake.
   headers, tid/sid/deviceId/token headers, AUR wahi session cookies.
 - Token-less success (code 0 + tid) ab fail nahi hota — signup flow
   chal kar naya account banata hai.
+- **Name login ke baad fetch/keep hota hai (2026-11-28):** asli Toing
+  JSON me `"name": ""` hota hai — name JSON me hota hi nahi, wo OTP
+  verify ke response se ya pehle se saved account se aata hai. Pehle
+  `addAccountFromLogin` JSON login pe saved naam ko "User" se overwrite
+  kar deta tha. Ab khaali naam aane pe pehle se saved asli naam rakha
+  jata hai, naya account ho to "User" dikhta hai. Server-side profile
+  fetch bhi probe kiya gaya (Toing `user/profile`, `profile`,
+  `customer/profile`, `user`, `account`; Swiggy `dapi/profile`,
+  `dapi/user/profile`, `dapi/address/list`, `dapi/order/all` POST/GET
+  with csrf/customerId — sab 404 ya code 1 "Oops!! Something went
+  wrong", naam kahin nahi mila), isliye naam ke liye koi fake endpoint
+  nahi banaya gaya.
 - **DeviceId ab stable hai (2026-11-28):** pehle har `otp_send` ek
   naya random deviceId banata tha — har attempt server ko naya phone
   lagta tha, isliye send aur verify ka device match nahi karta tha.

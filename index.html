@@ -806,10 +806,16 @@ function exportOne(id){ var a = state.accounts.find(function(x){ return x.id===i
 function exportAccounts(){ download('toing-accounts.json', JSON.stringify(state.accounts.map(function(a){ return {mobile:a.mobile, name:a.name, token:a.token, sid:a.sid, tid:a.tid, deviceId:a.deviceId, customerId:a.customerId}; }), null, 2)); toast('Saare accounts export ho gaye ⬇'); }
 function addAccountFromLogin(login){
   state.accounts.forEach(function(a){ a.active = false; });
-  var a = {id: 'a' + Date.now(), mobile: String(login.mobile), name: login.name || 'User',
+  var ex = state.accounts.find(function(x){ return x.mobile === String(login.mobile); });
+  // Name: real Toing JSONs carry "name": "" — the name is NOT in the
+  // JSON, it comes from the OTP verify response or from an account
+  // already saved on this device. Never overwrite a real saved name
+  // with "User" just because the new JSON's name is empty.
+  var nm = (login.name && login.name !== 'User') ? login.name
+    : (ex && ex.name && ex.name !== 'User') ? ex.name : 'User';
+  var a = {id: 'a' + Date.now(), mobile: String(login.mobile), name: nm,
     token: login.token || '', sid: login.sid || '', tid: login.tid || '',
     deviceId: login.deviceId || '', customerId: String(login.customerId || ''), used: false, claimedRefer: false, active: true};
-  var ex = state.accounts.find(function(x){ return x.mobile === a.mobile; });
   if(ex){ a.claimedRefer = !!ex.claimedRefer; a.used = !!ex.used; Object.assign(ex, a); ex.id = ex.id; }
   else state.accounts.push(a);
   saveState(); renderAccounts();
