@@ -1750,8 +1750,8 @@ async function loadOrders(){
     if(mcpTokenValid()){
       var mcp = await fetchMcpOrders();
       if(mcp.ok){
-        state.ordersCache = mcp.orders || [];
-        state._pendHtml = pendHtml;
+        state.ordersCache = mergePlaced(mcp.orders || [], act.mobile);
+        state._pendHtml = '';
         renderOrdersFromCache();
         renderStats();
         return;
@@ -1765,8 +1765,8 @@ async function loadOrders(){
     var r = await api('/api/orders', {method:'POST', body:{login: act}});
     var d = r.data || {};
     if(d.ok){
-      state.ordersCache = d.orders || [];
-      state._pendHtml = pendHtml;
+      state.ordersCache = mergePlaced(d.orders || [], act.mobile);
+      state._pendHtml = '';
       renderOrdersFromCache();
       renderStats();
     } else if(d.error === 'session_expired'){
@@ -1774,12 +1774,23 @@ async function loadOrders(){
          session ek baar try karein, phir limitation saaf batayein. */
       var brow = await fetchBrowserOrders();
       if(brow && brow.length){
-        state.ordersCache = brow;
-        state._pendHtml = pendHtml;
+        state.ordersCache = mergePlaced(brow, act.mobile);
+        state._pendHtml = '';
         renderOrdersFromCache();
         renderStats();
         toast('Phone browser session se orders mile ✓');
       } else {
+        /* Swiggy history nahi mili — par is app se place kiye gaye
+           orders (agar hain) phir bhi dikhao, storelex ki tarah. */
+        var placed = placedOrdersFor(act.mobile);
+        if(placed.length){
+          state.ordersCache = placed;
+          state._pendHtml = '';
+          renderOrdersFromCache();
+          renderStats();
+          $('orderList').innerHTML += '<div class="card"><b>Swiggy history abhi nahi mili</b><p class="muted">Upar wale orders is app se place kiye gaye hain — ye asli hain. Swiggy ki poori history ke liye Accounts → <b>Swiggy Official</b> se Connect karein.</p><div class="row" style="margin-top:10px"><button class="btn btn-green" onclick="go(\'accounts\')">Connect Swiggy →</button><button class="btn btn-ghost" onclick="loadOrders()">↻ Dobara try karein</button></div></div>';
+          return;
+        }
         $('orderList').innerHTML = pendHtml + '<div class="alert">⚠️ Order history is waqt nahi mil rahi.</div>'
         + '<div class="card"><b>Ye kyun hua — saaf baat:</b><p class="muted">Aapka login Toing app ka hai (profile.swiggy.com se OTP verify hua tha — login sahi hai). Swiggy ki order-history API ko Swiggy website ka session chahiye, jo Toing login se server ko nahi milta. Isliye server ne "session expired" bola. <b>Dobara OTP login karne se ye theek nahi hoga</b> — wahi Toing session phir milega. Toing ka order-history ke liye koi apna endpoint bhi nahi hai (10 raaste check kiye, sab 404).</p><p class="muted"><b>Asli fix:</b> Accounts → <b>Swiggy Official</b> se Connect karein — Swiggy ke official API se real order history aati hai. Tab tak is app se place kiye gaye orders "Last 1 Hour" tab aur Payment Pending me dikhenge.</p><div class="row" style="margin-top:10px"><button class="btn btn-green" onclick="go(\'accounts\')">Connect Swiggy →</button><button class="btn btn-ghost" onclick="loadOrders()">↻ Dobara try karein</button><button class="btn btn-ghost" onclick="setOrdersTab(\'hour\')">Last 1 Hour dekhein</button></div></div>';
       }
@@ -1789,6 +1800,13 @@ async function loadOrders(){
   }catch(e){
     $('orderList').innerHTML = pendHtml + '<div class="alert">❌ Backend se connect nahi ho paya.</div>';
   }
+}
+function mergePlaced(list, mobile){
+  var placed = placedOrdersFor(mobile);
+  var seen = {};
+  placed.forEach(function(o){ seen[String(o.id)] = true; });
+  var rest = (list || []).filter(function(o){ return !seen[String(o.id || '')]; });
+  return placed.concat(rest);
 }
 function renderOrdersFromCache(){
   var list = state.ordersCache || [];
@@ -1908,10 +1926,29 @@ function openToingSite(){
 function recordPendingOrder(status, toingOrderId){
   var b = (state.prepared && state.prepared.bill) ? state.prepared.bill : bill();
   var itemsTxt = Object.keys(state.cart.items).map(function(k){ var it = state.cart.items[k]; return it.name + ' ×' + it.qty; }).join(', ');
-  state.pendingOrders.unshift({id: toingOrderId || ('PENDING-' + Date.now()), rest: state.cart.restName || '', items: itemsTxt, total: b.toPay, status: status, when: 'Abhi, just now', pay: state.pm, hidden: incogOn(), ts: Date.now()});
+  var act = activeAccount() || {};
+  state.pendingOrders.unshift({id: toingOrderId || ('PENDING-' + Date.now()), rest: state.cart.restName || '', items: itemsTxt, total: b.toPay, status: status, when: 'Abhi, just now', pay: state.pm, hidden: incogOn(), ts: Date.now(), mobile: String(act.mobile || ''), customerId: String(act.customerId || '')});
   state.cart = {restId: null, restName: '', items: {}};
   state.prepared = null;
   saveState(); renderAll();
+}
+/* Orders placed through THIS app, for one account — the same idea as
+   storelex's /api/orders/{mobile}: history the app itself recorded.
+   Swiggy's dapi/order/all does not return Toing-login history
+   server-side (probed: code 1 with every header/cookie variant), so
+   without this list "This Account" would stay empty even after the
+   user places an order here. These are real placed orders only —
+   nothing is invented: id/items/total/time come from the checkout
+   that actually ran. */
+function placedOrdersFor(mobile){
+  var now = Date.now();
+  return (state.pendingOrders || []).filter(function(o){
+    if(o.hidden) return false;
+    if(mobile && o.mobile && String(o.mobile) !== String(mobile)) return false;
+    return true;
+  }).map(function(o){
+    return {id: o.id, restaurant: o.rest || 'Toing order', status: o.status || 'Payment Pending', items: o.items || '', total: o.total || 0, when: o.when || '', payment: o.pay || '', ts: o.ts || now, placedHere: true};
+  });
 }
 async function callToingCheckout(){
   var a = activeAccount() || {};

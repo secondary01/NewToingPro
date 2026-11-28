@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## Orders: is app se place kiye orders "This Account" me (2026-11-28) — v2.2
+
+Storelex ke JS ko padhkar pata chala uske Orders kahan se aate hain:
+uske frontend me Swiggy ka koi dapi call hi nahi hai — wo apne backend
+`/api/orders/{mobile}` se orders laata hai, jo uske apne DB me hain
+(orders jo usi app se place hue). Kanha order (₹39, 28/11 8:28 AM) usi
+ka hai — Swiggy history se nahi, kyunki wahi login se
+`dapi/order/all` server-side har header/cookie variant se code 1
+"Oops!! Something went wrong" deta hai (live probe, Baidhnath login).
+Isliye hamari app me bhi wahi tareeka lagaya gaya:
+- `recordPendingOrder` ab order ke saath account ka mobile + customerId
+  bhi save karta hai.
+- Naya `placedOrdersFor(mobile)` + `mergePlaced()`: "This Account" me
+  server/MCP/browser history ke saath is app se place kiye gaye orders
+  bhi dikhte hain (per-account, duplicate hata kar). Swiggy history na
+  mile to bhi placed orders dikhte hain, uske neeche honest note +
+  "Connect Swiggy →" button.
+- Ye sirf asli placed orders hain (checkout jo chala uska id/items/total/
+  time) — kuch invent nahi kiya gaya. "Last 1 Hour" aur Payment Pending
+  pehle jaise hi chalte hain.
+- Verify: PY_OK, NODE_OK, merge logic unit-tested (per-account filter +
+  dedupe sahi).
+
 ## Toing User-Agent + cookies fix (2026-11-28) — v2.1
 
 User ne kaha Toing ko jo User-Agent aur cookies chahiye, wo jahan-jahan
